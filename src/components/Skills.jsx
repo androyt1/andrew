@@ -1,0 +1,73 @@
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import SectionLabel from './SectionLabel';
+import AnimatedHeading from './AnimatedHeading';
+import { skillGroups } from '../data/resume';
+import { gsap } from '../lib/gsap';
+
+export default function Skills() {
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.skill-group', {
+        y: 36,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.08,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: '.skills-right', start: 'top 78%' },
+      });
+      gsap.from('.skill-pill', {
+        y: 14,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.012,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '.skills-right', start: 'top 78%' },
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section className="section skills" id="skills" ref={rootRef}>
+      <SectionLabel index="04">Capabilities</SectionLabel>
+
+      <div className="skills-grid">
+        <div className="skills-left">
+          <AnimatedHeading
+            parts={[{ text: 'Interface' }, { em: true, text: 'plus' }, { text: 'intelligence.' }]}
+          />
+          <motion.p
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-12%' }}
+            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          >
+            A full frontend toolkit, paired with the AI stack that turns models into products:
+            retrieval, orchestration, evaluation and secure delivery.
+          </motion.p>
+        </div>
+
+        <div className="skills-right">
+          {skillGroups.map((group, i) => (
+            <div className="skill-group" key={group.title}>
+              <h3>
+                <span className="mono">0{i + 1}</span>
+                {group.title}
+              </h3>
+              <div className="skill-items">
+                {group.items.map((item) => (
+                  <span className="skill-pill" key={item} data-hover>
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
