@@ -4,12 +4,15 @@ import SectionLabel from './SectionLabel';
 import AnimatedHeading from './AnimatedHeading';
 import { experience } from '../data/resume';
 import { gsap } from '../lib/gsap';
+import { reducedMotion } from '../lib/device';
+import { reveal } from '../lib/reveal';
 
 export default function Experience() {
   const [open, setOpen] = useState(0);
   const rootRef = useRef(null);
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.exp-bg img',
@@ -40,10 +43,12 @@ export default function Experience() {
         <div className="exp-left">
           <AnimatedHeading parts={[{ text: 'A decade of' }, { em: true, text: 'shipping.' }]} />
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-12%' }}
-            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            {...reveal(
+              { opacity: 0, y: 24 },
+              { opacity: 1, y: 0 },
+              { once: true, margin: '-12%' },
+              { duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] },
+            )}
           >
             Banks, commerce, and now AI products. Each role added a new layer: scale, security,
             performance, and finally intelligence. Open a role to see the detail.
@@ -53,52 +58,63 @@ export default function Experience() {
         <div className="jobs">
           {experience.map((job, i) => {
             const isOpen = open === i;
+            const headId = `job-head-${i}`;
+            const bodyId = `job-body-${i}`;
             return (
               <motion.article
                 className={`job ${isOpen ? 'is-open' : ''}`}
                 key={job.company}
-                initial={{ opacity: 0, y: 36 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-8%' }}
-                transition={{ duration: 0.8, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                {...reveal(
+                  { opacity: 0, y: 36 },
+                  { opacity: 1, y: 0 },
+                  { once: true, margin: '-8%' },
+                  { duration: 0.8, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] },
+                )}
               >
-                <button
-                  className="job-head"
-                  data-hover
-                  onClick={() => setOpen(isOpen ? -1 : i)}
-                  aria-expanded={isOpen}
-                >
-                  <span className="job-num mono">0{i + 1}</span>
-                  <span className="job-title">
-                    <h3>{job.company}</h3>
-                    <span className="job-role serif">{job.role}</span>
-                  </span>
-                  <span className="job-meta mono">
-                    <span>{job.period}</span>
-                    <span>{job.location}</span>
-                  </span>
-                  <span className="job-plus" aria-hidden="true">
-                    +
-                  </span>
-                </button>
+                <h3 className="job-heading">
+                  <button
+                    type="button"
+                    id={headId}
+                    className="job-head"
+                    data-hover
+                    onClick={() => setOpen(isOpen ? -1 : i)}
+                    aria-expanded={isOpen}
+                    aria-controls={bodyId}
+                  >
+                    <span className="job-num mono">0{i + 1}</span>
+                    <span className="job-title">
+                      <span className="job-company">{job.company}</span>
+                      <span className="job-role serif">{job.role}</span>
+                    </span>
+                    <span className="job-meta mono">
+                      <span>{job.period}</span>
+                      <span>{job.location}</span>
+                    </span>
+                    <span className="job-plus" aria-hidden="true">
+                      +
+                    </span>
+                  </button>
+                </h3>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      className="job-body"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-                    >
-                      <ul className="job-body-inner">
-                        {job.bullets.map((bullet) => (
-                          <li key={bullet}>{bullet}</li>
-                        ))}
-                      </ul>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div id={bodyId} className="job-panel">
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        className="job-body"
+                        initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.76, 0, 0.24, 1] }}
+                      >
+                        <ul className="job-body-inner">
+                          {job.bullets.map((bullet) => (
+                            <li key={bullet}>{bullet}</li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </motion.article>
             );
           })}

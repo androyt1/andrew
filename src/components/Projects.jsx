@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import SectionLabel from './SectionLabel';
 import AnimatedHeading from './AnimatedHeading';
 import { gsap } from '../lib/gsap';
-import { isLow } from '../lib/device';
+import { isLow, reducedMotion } from '../lib/device';
+import { reveal } from '../lib/reveal';
 import { scrollTo } from '../lib/scroll';
 import { projects } from '../data/resume';
 
@@ -63,10 +64,12 @@ function ProjectCard({ project, index }) {
       className={`project-card ${index % 2 === 1 ? 'is-reverse' : ''}`}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      initial={{ opacity: 0, y: 70 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-10%' }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+      {...reveal(
+        { opacity: 0, y: 70 },
+        { opacity: 1, y: 0 },
+        { once: true, margin: '-10%' },
+        { duration: 1, ease: [0.16, 1, 0.3, 1] },
+      )}
     >
       {project.url ? (
         <a
@@ -128,6 +131,8 @@ export default function Projects() {
   const progressRef = useRef(null);
 
   useEffect(() => {
+    // Reduced motion: the gallery stays a normal vertical stack (see the CSS rule).
+    if (reducedMotion) return undefined;
     const mm = gsap.matchMedia();
 
     mm.add('(min-width: 1024px)', () => {
@@ -176,10 +181,12 @@ export default function Projects() {
           parts={[{ text: 'Products that' }, { em: true, text: 'think' }, { text: 'back.' }]}
         />
         <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-12%' }}
-          transition={{ duration: 0.9, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          {...reveal(
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0 },
+            { once: true, margin: '-12%' },
+            { duration: 0.9, delay: 0.12, ease: [0.16, 1, 0.3, 1] },
+          )}
         >
           Four AI products built end to end — retrieval, agents, evaluation and the interfaces
           that make them feel effortless.

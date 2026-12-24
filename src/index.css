@@ -119,9 +119,9 @@ button {
 }
 
 @media (pointer: fine) {
-  body,
-  a,
-  button {
+  html:not(.perf-low) body,
+  html:not(.perf-low) a,
+  html:not(.perf-low) button {
     cursor: none;
   }
 }
@@ -931,7 +931,12 @@ main {
   min-width: 0;
 }
 
-.job-title h3 {
+.job-heading {
+  margin: 0;
+  font: inherit;
+}
+
+.job-company {
   font-family: 'Syne', sans-serif;
   font-weight: 700;
   font-size: clamp(1.4rem, 2.4vw, 2.4rem);
@@ -965,7 +970,7 @@ main {
   transition: transform 0.55s var(--ease), color 0.4s;
 }
 
-.job-head:hover .job-title h3 {
+.job-head:hover .job-company {
   transform: translateX(8px);
   color: #ffffff;
 }
@@ -1991,6 +1996,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .grain,
+  .nav-cta .dot,
+  .hero-status i,
   .v-orb-ring,
   .v-wave i,
   .v-cursor,
@@ -2490,7 +2497,7 @@ body {
     transform: none;
   }
 
-  .job-head:hover .job-title h3 {
+  .job-head:hover .job-company {
     transform: none;
     color: inherit;
   }
@@ -3365,5 +3372,57 @@ html.perf-low .ai-caret {
   .about-portrait,
   .about-portrait:hover img {
     transform: none;
+  }
+}
+
+/* Reduced motion: the work gallery is a normal vertical stack instead of a
+   pinned horizontal scroll (the horizontal tween is skipped in JS as well). */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .work {
+    height: auto;
+    display: block;
+    overflow: visible;
+    padding-top: clamp(96px, 13vh, 180px);
+    padding-bottom: clamp(96px, 13vh, 180px);
+  }
+
+  .work > .label {
+    margin-bottom: clamp(36px, 5vw, 72px);
+  }
+
+  .work-head {
+    margin-bottom: clamp(44px, 6vw, 84px);
+  }
+
+  .work-head h2 {
+    font-size: clamp(2.2rem, 5vw, 5rem);
+  }
+
+  .work-head p {
+    font-size: 15px;
+    line-height: 1.68;
+    padding-bottom: 8px;
+  }
+
+  .projects {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: auto;
+    gap: clamp(28px, 4vw, 56px);
+    will-change: auto;
+  }
+
+  .project-card {
+    width: auto;
+    height: auto;
+  }
+
+  .project-visual {
+    height: auto;
+    min-height: clamp(320px, 36vw, 500px);
+  }
+
+  .work-progress {
+    display: none;
   }
 }

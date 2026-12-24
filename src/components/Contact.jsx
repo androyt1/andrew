@@ -6,6 +6,7 @@ import LiveClock from './LiveClock';
 import { profile } from '../data/resume';
 import { scrollTo } from '../lib/scroll';
 import { gsap } from '../lib/gsap';
+import { reducedMotion } from '../lib/device';
 import useMagnetic from '../lib/useMagnetic';
 
 export default function Contact() {
@@ -13,6 +14,7 @@ export default function Contact() {
   const mailRef = useMagnetic(0.22);
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const ctx = gsap.context(() => {
       gsap.from('.contact-kicker', {
         y: 20,

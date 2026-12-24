@@ -4,21 +4,25 @@ import { profile } from '../data/resume';
 import { scrollTo } from '../lib/scroll';
 import { gsap } from '../lib/gsap';
 import useMagnetic from '../lib/useMagnetic';
-import { isLow } from '../lib/device';
+import { isLow, reducedMotion } from '../lib/device';
 
 function Letters({ text, className, delay = 0, ready }) {
   return (
     <span className={`line ${className}`} aria-label={text}>
       {text.split('').map((ch, i) => (
         <span className="char-wrap" key={`${ch}-${i}`} aria-hidden="true">
-          <motion.span
-            className="char"
-            initial={{ y: '115%', rotate: 6 }}
-            animate={ready ? { y: '0%', rotate: 0 } : { y: '115%', rotate: 6 }}
-            transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.035 }}
-          >
-            {ch}
-          </motion.span>
+          {reducedMotion ? (
+            <span className="char">{ch}</span>
+          ) : (
+            <motion.span
+              className="char"
+              initial={{ y: '115%', rotate: 6 }}
+              animate={ready ? { y: '0%', rotate: 0 } : { y: '115%', rotate: 6 }}
+              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: delay + i * 0.035 }}
+            >
+              {ch}
+            </motion.span>
+          )}
         </span>
       ))}
     </span>
@@ -31,7 +35,7 @@ export default function Hero({ ready }) {
   const ctaRef = useMagnetic(0.3);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || reducedMotion) return;
     const ctx = gsap.context(() => {
       gsap.to('.hero-main', {
         yPercent: -12,
@@ -55,7 +59,7 @@ export default function Hero({ ready }) {
   }, [ready]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || reducedMotion) return;
     const el = titleRef.current;
     if (!el || isLow || window.matchMedia('(pointer: coarse)').matches) return;
 
@@ -81,18 +85,18 @@ export default function Hero({ ready }) {
         {['Portfolio — 2026', 'Senior Frontend & AI Engineer'].map((item, i) => (
           <motion.span
             key={item}
-            initial={{ opacity: 0, y: 12 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.8, delay: 0.5 + i * 0.1 }}
+            transition={{ duration: reducedMotion ? 0 : 0.8, delay: reducedMotion ? 0 : 0.5 + i * 0.1 }}
           >
             {item}
           </motion.span>
         ))}
         <motion.span
           className="hero-status"
-          initial={{ opacity: 0, y: 12 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{ duration: 0.8, delay: 0.7 }}
+          transition={{ duration: reducedMotion ? 0 : 0.8, delay: reducedMotion ? 0 : 0.7 }}
         >
           <i /> Available for select work
         </motion.span>
@@ -106,9 +110,9 @@ export default function Hero({ ready }) {
 
         <motion.div
           className="hero-side"
-          initial={{ opacity: 0, y: 28 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 28 }}
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
-          transition={{ duration: 1, delay: 1.05, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: reducedMotion ? 0 : 1, delay: reducedMotion ? 0 : 1.05, ease: [0.16, 1, 0.3, 1] }}
         >
           <p>
             I engineer the interface layer of AI products — fast, accessible and cinematic.
@@ -134,9 +138,9 @@ export default function Hero({ ready }) {
 
       <motion.div
         className="hero-bottom mono"
-        initial={{ opacity: 0 }}
+        initial={reducedMotion ? false : { opacity: 0 }}
         animate={ready ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ duration: 1, delay: 1.35 }}
+        transition={{ duration: reducedMotion ? 0 : 1, delay: reducedMotion ? 0 : 1.35 }}
       >
         <button className="scroll-cue" data-hover onClick={() => scrollTo('#about')}>
           <span className="scroll-line" /> Scroll to explore

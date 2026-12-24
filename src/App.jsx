@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from './lib/gsap';
 import Scene from './scene/Scene';
@@ -89,6 +90,9 @@ export default function App() {
 
     lenisRef.current?.start();
 
+    // Reduced motion: no reveal tweens and no section flashes.
+    if (reducedMotion) return undefined;
+
     const ctx = gsap.context(() => {
       gsap.utils.toArray('.label-line').forEach((el) => {
         gsap.from(el, {
@@ -143,8 +147,9 @@ export default function App() {
   }, [ready]);
 
   return (
-    <div className="app">
-      <a className="skip-link" href="#main">
+    <MotionConfig reducedMotion="user">
+      <div className="app">
+        <a className="skip-link" href="#main">
         Skip to content
       </a>
       <Cursor />
@@ -175,7 +180,8 @@ export default function App() {
 
       {ready && <AskAI />}
 
-      {!ready && <Preloader onDone={() => setReady(true)} />}
-    </div>
+        {!ready && <Preloader onDone={() => setReady(true)} />}
+      </div>
+    </MotionConfig>
   );
 }

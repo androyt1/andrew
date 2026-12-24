@@ -5,11 +5,14 @@ import AnimatedHeading from './AnimatedHeading';
 import SectionScene from '../scene/SectionScene';
 import { profile, stats, education } from '../data/resume';
 import { gsap } from '../lib/gsap';
+import { reducedMotion } from '../lib/device';
+import { reveal } from '../lib/reveal';
 
 function CountUp({ value }) {
   const ref = useRef(null);
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const el = ref.current;
     const match = value.match(/^(\D*)(\d+)(\D*)$/);
     if (!el || !match) return;
@@ -39,12 +42,13 @@ function CountUp({ value }) {
   );
 }
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 44 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-12%' },
-  transition: { duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] },
-});
+const fadeUp = (delay = 0) =>
+  reveal(
+    { opacity: 0, y: 44 },
+    { opacity: 1, y: 0 },
+    { once: true, margin: '-12%' },
+    { duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] },
+  );
 
 export default function About() {
   return (

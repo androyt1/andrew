@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { gsap } from '../lib/gsap';
+import { reducedMotion } from '../lib/device';
 
 /**
  * GSAP split-word heading reveal.
@@ -15,6 +16,7 @@ export default function AnimatedHeading({
   const ref = useRef(null);
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const ctx = gsap.context(() => {
       const words = ref.current.querySelectorAll('.word-inner');
       gsap.from(words, {

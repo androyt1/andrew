@@ -4,11 +4,14 @@ import SectionLabel from './SectionLabel';
 import AnimatedHeading from './AnimatedHeading';
 import { skillGroups } from '../data/resume';
 import { gsap } from '../lib/gsap';
+import { reducedMotion } from '../lib/device';
+import { reveal } from '../lib/reveal';
 
 export default function Skills() {
   const rootRef = useRef(null);
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const ctx = gsap.context(() => {
       gsap.from('.skill-group', {
         y: 36,
@@ -40,10 +43,12 @@ export default function Skills() {
             parts={[{ text: 'Interface' }, { em: true, text: 'plus' }, { text: 'intelligence.' }]}
           />
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-12%' }}
-            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            {...reveal(
+              { opacity: 0, y: 24 },
+              { opacity: 1, y: 0 },
+              { once: true, margin: '-12%' },
+              { duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] },
+            )}
           >
             A full frontend toolkit, paired with the AI stack that turns models into products:
             retrieval, orchestration, evaluation and secure delivery.
