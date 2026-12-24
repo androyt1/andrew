@@ -9,11 +9,49 @@ function damp(current, target, lambda, dt) {
   return current + (target - current) * (1 - Math.exp(-lambda * dt));
 }
 
-/* Stage layout per screen width (world units; camera at z=5, fov 42). */
-function heroMetrics(w) {
-  if (w > 900) return { x: 1.05, y: 1.46, s: 0.57 };
+/* Stage layout per screen size (world units; camera at z=5, fov 42). */
+const HALF_H = 5 * Math.tan((21 * Math.PI) / 180); // half visible height at z=0
+const LAPTOP_TOP = 0.28; // visible top above the group origin at s=0.57 (tilt + bob)
+const LAPTOP_BOTTOM = 0.78; // visible bottom below the group origin at s=0.57
+const LAPTOP_SCALE = 0.57;
+const PERSPECTIVE = 1.08; // near parts of the laptop look larger (camera at z=5)
+const FLOAT_TRAVEL = 0.1; // pointer parallax + bob margin
+
+/*
+ * Desktop: keep the laptop inside the band between the fixed nav and the
+ * hero title. Both are in CSS pixels, so this needs the real canvas height
+ * and the measured DOM edges, not only the width.
+ */
+function heroMetrics(w, meas) {
+  if (w > 900) {
+    const id = { x: 1.05, y: 1.46, s: LAPTOP_SCALE };
+    if (!meas) return id;
+    const { safeTop, safeBottom, h } = meas;
+    const worldPerPx = (2 * HALF_H) / h;
+    const topWorld = (HALF_H - safeTop * worldPerPx) / PERSPECTIVE;
+    const bottomWorld = (HALF_H - safeBottom * worldPerPx) / PERSPECTIVE;
+    const avail = topWorld - bottomWorld;
+    const k = Math.min(1, Math.max(0.32, (avail - 2 * FLOAT_TRAVEL) / (LAPTOP_TOP + LAPTOP_BOTTOM)));
+    const yTop = topWorld - FLOAT_TRAVEL - LAPTOP_TOP * k;
+    const yBottom = bottomWorld + FLOAT_TRAVEL + LAPTOP_BOTTOM * k;
+    const y = Math.max(yBottom, Math.min(id.y, yTop));
+    return { x: id.x, y, s: LAPTOP_SCALE * k };
+  }
   if (w > 600) return { x: 0, y: 0.85, s: 0.62 };
   return { x: 0, y: 0.88, s: 0.44 };
+}
+
+/* Safe vertical band for the laptop in viewport pixels: nav bottom to title top. */
+function measureHeroBand(h) {
+  if (typeof document === 'undefined') return null;
+  const title = document.querySelector('.hero-title');
+  if (!title) return null;
+  const nav = document.querySelector('.nav');
+  const navBottom = nav ? nav.getBoundingClientRect().bottom : 64;
+  const safeTop = Math.max(64, navBottom - 16);
+  const titleTop = title.getBoundingClientRect().top + window.scrollY;
+  const safeBottom = Math.max(safeTop + 70, titleTop - 12);
+  return { safeTop, safeBottom, h };
 }
 
 /* ---------- Live-typing code drawn on the laptop screen ---------- */
@@ -409,6 +447,26 @@ function HeroStage() {
   const group = useRef();
   const stage = useRef();
   const rings = useRef();
+  const layoutRef = useRef({ key: '', meas: null });
+
+  /* Re-measure the nav and title band when fonts load or the window resizes. */
+  useEffect(() => {
+    let alive = true;
+    const reset = () => {
+      layoutRef.current = { key: '', meas: null };
+    };
+    reset();
+    window.addEventListener('resize', reset);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (alive) reset();
+      });
+    }
+    return () => {
+      alive = false;
+      window.removeEventListener('resize', reset);
+    };
+  }, []);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -417,18 +475,22 @@ function HeroStage() {
     const g = group.current;
     if (!g) return;
 
-    const layout = heroMetrics(state.size.width);
+    const key = `${state.size.width}x${state.size.height}`;
+    if (layoutRef.current.key !== key) {
+      layoutRef.current = { key, meas: measureHeroBand(state.size.height) };
+    }
+    const layout = heroMetrics(state.size.width, layoutRef.current.meas);
 
     g.visible = h < 0.98;
     g.rotation.y = pointer.x * 0.2 + t * 0.03 + h * Math.PI * 0.9;
     g.rotation.x = pointer.y * 0.1 + h * 0.35;
     g.position.x = damp(g.position.x, layout.x + pointer.x * 0.3, 3, dt);
-    g.position.y = damp(g.position.y, layout.y - pointer.y * 0.18 + h * 1.5, 3, dt);
+    g.position.y = damp(g.position.y, layout.y - pointer.y * 0.05 + h * 1.5, 3, dt);
     const s = layout.s * (1 - h * 0.15);
     g.scale.set(s, s, s);
 
     if (stage.current) {
-      stage.current.position.y = Math.sin(t * 1.1) * 0.07;
+      stage.current.position.y = Math.sin(t * 1.1) * 0.05;
       stage.current.rotation.y = LAPTOP_YAW + Math.sin(t * 0.35) * 0.16;
       stage.current.rotation.x = 0.05 + Math.sin(t * 0.5) * 0.03;
     }
@@ -439,7 +501,7 @@ function HeroStage() {
 
     const cam = state.camera;
     cam.position.x = damp(cam.position.x, pointer.x * 0.35, 2, dt);
-    cam.position.y = damp(cam.position.y, -pointer.y * 0.25 - h * 0.2, 2, dt);
+    cam.position.y = damp(cam.position.y, -pointer.y * 0.08 - h * 0.2, 2, dt);
     cam.position.z = damp(cam.position.z, 5 + h * 0.8, 2, dt);
     cam.lookAt(0, 0, 0);
   });
