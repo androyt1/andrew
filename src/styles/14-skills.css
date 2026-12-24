@@ -1,0 +1,91 @@
+/* ============ Skills ============ */
+.skills-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(32px, 6vw, 110px);
+  align-items: start;
+}
+
+.skills-left {
+  position: sticky;
+  top: 110px;
+}
+
+.skills-right {
+  border-bottom: 1px solid var(--line);
+}
+
+.skill-group {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 24px;
+  padding: 28px 0 34px;
+  border-top: 1px solid var(--line);
+}
+
+.skill-group h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.skill-group h3 span {
+  color: var(--violet);
+  font-size: 9.5px;
+  margin-top: 4px;
+}
+
+.skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-pill {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: rgba(244, 247, 250, 0.78);
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.35s, color 0.35s, background 0.35s, translate 0.35s var(--ease);
+}
+
+.skill-pill:hover {
+  border-color: rgba(238, 243, 249, 0.6);
+  color: #fff;
+  background: rgba(232, 238, 245, 0.13);
+  translate: 0 -2px;
+}
+
+.skill-more {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-also {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.skill-pill.is-extra {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: rgba(244, 247, 250, 0.62);
+  border-color: rgba(244, 247, 250, 0.09);
+  background: transparent;
+}
+
+.skill-pill.is-extra:hover {
+  translate: none;
+  color: rgba(244, 247, 250, 0.86);
+  background: rgba(244, 247, 250, 0.05);
+}

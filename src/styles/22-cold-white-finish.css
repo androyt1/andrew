@@ -1,0 +1,12 @@
+/* ============ Cold white finish ============ */
+.v-img {
+  filter: grayscale(1) contrast(1.08) brightness(0.96) sepia(0.16) hue-rotate(182deg) saturate(1.35);
+}
+
+.project-card:hover .visual > .v-img {
+  filter: grayscale(1) contrast(1.14) brightness(1.03) sepia(0.16) hue-rotate(182deg) saturate(1.35);
+}
+
+.experience .exp-bg img {
+  filter: grayscale(1) contrast(1.06) brightness(0.94) sepia(0.18) hue-rotate(182deg) saturate(1.35);
+}

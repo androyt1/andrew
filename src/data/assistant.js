@@ -222,9 +222,10 @@ function buildChunks() {
       id: `role-${i}`,
       source: `CV · Experience · ${e.company}`,
       roleHeader: header,
+      context: e.context || '',
       bullets: e.bullets,
       employer: tokensOf(e.company),
-      text: `${header}\n${e.bullets.map((b) => `• ${b}`).join('\n')}`,
+      text: `${header}${e.context ? `\n${e.context}` : ''}\n${e.bullets.map((b) => `• ${b}`).join('\n')}`,
     });
   });
 
@@ -249,7 +250,7 @@ function buildChunks() {
   add({
     id: 'skills',
     source: 'CV · Skills',
-    text: 'Skills & stack:\n' + skillGroups.map((g) => `• ${g.title}: ${g.items.join(', ')}`).join('\n'),
+    text: 'Skills & stack:\n' + skillGroups.map((g) => `• ${g.title}: ${[...g.core, ...g.also].join(', ')}`).join('\n'),
   });
 
   add({
@@ -399,6 +400,34 @@ function cvAnswer() {
   };
 }
 
+// Availability: profile.availability lives in resume.js. The notice period is
+// not in the CV, so the answer says that and gives the email instead of guessing.
+function isAvailabilityQuestion(norm) {
+  if (
+    /\bnotice (period|time)\b|\bstart date\b|\bwhen can (he|andrew) start\b|\bcan (he|andrew) start\b|\bstart immediately\b|\bopen to (work|roles|senior roles|new roles|opportunities|offers)\b|\blooking for (work|a job|a role|roles|a new role)\b/.test(
+      norm,
+    )
+  ) {
+    return true;
+  }
+  if (/\bavailab(le|ility)\b/.test(norm)) {
+    // "available for a call" or "available in his stack" are not about hiring.
+    if (/\b(call|chat|meeting|interview|coffee|tech|tool|skill|stack|project|api|library|framework|cv|resume|pdf|download)\b/.test(norm)) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function availabilityAnswer() {
+  return {
+    text: `Yes — Andrew is ${lowerFirst(profile.availability)} and open to senior roles. His notice period is not listed in his résumé, so email ${profile.email} to ask.`,
+    source: 'CV · Availability',
+    fixed: true,
+  };
+}
+
 function scoreChunk(chunk, qTokens) {
   let score = 0;
   const denom = K1 * (1 - B + (B * chunk.dl) / AVGDL);
@@ -418,7 +447,7 @@ function renderChunk(chunk, qTokens) {
   if (bulletOnly.length) {
     const matched = chunk.bullets.filter((b) => bulletOnly.some((t) => b.tokens.has(t)));
     if (matched.length && matched.length < chunk.bullets.length) {
-      return `${chunk.roleHeader}\n${matched.map((b) => `• ${b.text}`).join('\n')}`;
+      return `${chunk.roleHeader}${chunk.context ? `\n${chunk.context}` : ''}\n${matched.map((b) => `• ${b.text}`).join('\n')}`;
     }
   }
   return chunk.text;
@@ -443,6 +472,9 @@ export function getAnswer(question) {
     const rest = tokensOf(norm, false).filter((t) => !STOP.has(t) && !CV_EXTRA.has(t));
     if (!rest.length) return cvAnswer();
   }
+
+  // "Is he available for work?" / "What is his notice period?"
+  if (isAvailabilityQuestion(norm)) return availabilityAnswer();
 
   if (violatesEmployerGuard(raw)) return refuse();
 

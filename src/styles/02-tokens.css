@@ -1,0 +1,13 @@
+/* ============ Tokens ============ */
+:root {
+  --bg: #040507;
+  --ink: #f4f7fa;
+  --muted: rgba(244, 247, 250, 0.56);
+  --line: rgba(244, 247, 250, 0.12);
+  --violet: #c5d0dc;
+  --cyan: #edf3f9;
+  --pink: #98a4b0;
+  --green: #e8eef5;
+  --pad: clamp(20px, 3.4vw, 56px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}

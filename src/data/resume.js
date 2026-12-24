@@ -10,6 +10,8 @@ export const profile = {
   phone: '+44 7821 460751',
   location: 'Carshalton, London, UK',
   website: 'andrew-dusky.vercel.app',
+  // Shown in the hero and used by Ask AI for availability questions.
+  availability: 'Available for select work',
   socials: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/andrew-aghoghovwia' },
     { label: 'GitHub', url: 'https://github.com/androyt1' },
@@ -31,6 +33,7 @@ export const experience = [
     role: 'AI & Frontend Engineer',
     period: '08/2023 — Present',
     location: 'Remote, UK',
+    context: 'Independent AI and frontend engineering work, remote from the UK.',
     bullets: [
       'Engineered production RAG pipelines using Python, OpenAI and Anthropic Claude LLM, Gemini Vision, Pinecone and Weaviate — shipping context-aware AI responses with source citations, grounding techniques and rigorous prompt evaluation.',
       'Built conversational AI for customer service (voice & chat) using OpenAI and Anthropic Claude LLM.',
@@ -45,6 +48,7 @@ export const experience = [
     role: 'Senior Frontend Developer',
     period: '12/2022 — 08/2023',
     location: 'Leeds, UK',
+    context: 'Global banking group — enterprise banking interfaces built on the Masala Design System.',
     bullets: [
       'Developed enterprise banking interfaces using React, TypeScript and the Masala Design System.',
       'Built key application features, including site-wide settings, user onboarding workflows and operational pages.',
@@ -61,6 +65,7 @@ export const experience = [
     role: 'Lead Frontend Developer (Contract)',
     period: '02/2021 — 11/2022',
     location: 'Remote',
+    context: 'Contract lead role on 10+ e-commerce storefronts built with Next.js, Tailwind CSS and Shopify APIs.',
     bullets: [
       'Delivered 10+ high-performance e-commerce platforms with Next.js, TypeScript, Tailwind CSS and Shopify APIs.',
       'Designed custom admin dashboards with D3.js and Chart.js for sales analytics, conversion funnels and operational reporting.',
@@ -72,6 +77,7 @@ export const experience = [
     role: 'Full Stack Web Developer',
     period: '2016 — 2020',
     location: 'Warri, Nigeria',
+    context: 'Full-stack product work in Warri, Nigeria — React/Vue rewrite, real-time chat and e-commerce builds.',
     bullets: [
       'Led a frontend rewrite from legacy code to React and Vue, improving page load times and UX metrics by 30%.',
       'Implemented WebSockets for real-time chat, live notifications and dynamic content updates.',
@@ -142,26 +148,33 @@ export const projects = [
   },
 ];
 
+// Each group lists core skills first; secondary tools sit under "Also used".
+// Ask AI reads both lists.
 export const skillGroups = [
   {
     title: 'Frontend Engineering',
-    items: ['React', 'TypeScript', 'Next.js (App Router)', 'Vue.js', 'Tailwind CSS', 'shadcn/ui', 'Radix UI', 'Material UI', 'Storybook', 'AG Grid', 'Redux Toolkit', 'Zustand', 'TanStack Query', 'GraphQL', 'Micro-frontend'],
+    core: ['React', 'TypeScript', 'Next.js (App Router)', 'Tailwind CSS', 'shadcn/ui', 'Storybook', 'Zustand', 'TanStack Query'],
+    also: ['Vue.js', 'Radix UI', 'Material UI', 'AG Grid', 'Redux Toolkit', 'GraphQL', 'Micro-frontend'],
   },
   {
     title: 'AI Engineering',
-    items: ['Python', 'LangChain', 'LangGraph', 'LangSmith', 'RAG', 'Agentic Workflows', 'Agentic design patterns', 'Orchestration', 'Prompt Engineering', 'Multi-hop RAG', 'Human-in-the-loop', 'OpenAI API', 'Gemini Vision', 'Pinecone', 'Weaviate', 'FAISS', 'RAGAS', 'openevals', 'AI security & compliance'],
+    core: ['Python', 'LangChain', 'LangGraph', 'RAG', 'Agentic Workflows', 'Prompt Engineering', 'OpenAI API', 'Pinecone'],
+    also: ['LangSmith', 'Agentic design patterns', 'Orchestration', 'Multi-hop RAG', 'Human-in-the-loop', 'Gemini Vision', 'Weaviate', 'FAISS', 'RAGAS', 'openevals', 'AI security & compliance'],
   },
   {
     title: 'Platform & Delivery',
-    items: ['AWS (Lambda, S3, CodePipeline)', 'Azure (Static Web Apps, Pipelines)', 'Docker', 'Kubernetes', 'Node.js', 'FastAPI', 'REST APIs', 'Git', 'CI/CD', 'GitHub Actions', 'Jenkins', 'SonarQube'],
+    core: ['AWS (Lambda, S3, CodePipeline)', 'Azure (Static Web Apps, Pipelines)', 'Docker', 'Node.js', 'FastAPI', 'REST APIs', 'GitHub Actions'],
+    also: ['Kubernetes', 'Git', 'CI/CD', 'Jenkins', 'SonarQube'],
   },
   {
     title: 'Design & Craft',
-    items: ['Figma', 'Design Systems', 'WebSockets', 'Supabase', 'Claude Code', 'GitHub Copilot', 'Codex', 'Cursor'],
+    core: ['Figma', 'Design Systems', 'WebSockets', 'Supabase', 'Claude Code', 'GitHub Copilot'],
+    also: ['Codex', 'Cursor'],
   },
   {
     title: 'Testing & Quality',
-    items: ['Jest', 'Vitest', 'Cypress', 'Playwright'],
+    core: ['Jest', 'Vitest', 'Cypress', 'Playwright'],
+    also: [],
   },
 ];
 

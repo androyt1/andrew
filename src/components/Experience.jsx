@@ -107,6 +107,7 @@ export default function Experience() {
                         transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.76, 0, 0.24, 1] }}
                       >
                         <ul className="job-body-inner">
+                          {job.context && <li className="job-context">{job.context}</li>}
                           {job.bullets.map((bullet) => (
                             <li key={bullet}>{bullet}</li>
                           ))}

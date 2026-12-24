@@ -1,0 +1,50 @@
+/* ============ Marquee ============ */
+.marquee {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(4, 5, 7, 0.42);
+  backdrop-filter: blur(6px);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track.is-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 30px;
+  padding-right: 30px;
+  white-space: nowrap;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.2rem, 2.4vw, 2.1rem);
+  letter-spacing: -0.02em;
+  color: rgba(244, 247, 250, 0.88);
+}
+
+.marquee-star {
+  font-size: 0.55em;
+  color: var(--violet);
+}

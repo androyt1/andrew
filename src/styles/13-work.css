@@ -1,0 +1,197 @@
+/* ============ Work ============ */
+.work-head {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: clamp(24px, 6vw, 100px);
+  align-items: end;
+  margin-bottom: clamp(44px, 6vw, 84px);
+}
+
+.work-head p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.68;
+  max-width: 40ch;
+  padding-bottom: 8px;
+  text-wrap: pretty;
+}
+
+.projects {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.project-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(18px, 3vw, 48px);
+  padding: 16px;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: #0c0f14;
+  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s, box-shadow 0.5s;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.project-card.is-reverse {
+  grid-template-columns: 0.85fr 1.15fr;
+}
+
+.project-card.is-reverse .project-visual {
+  order: 2;
+}
+
+.project-card.is-reverse .project-info {
+  order: 1;
+}
+
+.project-card:hover {
+  border-color: rgba(238, 243, 249, 0.5);
+  box-shadow: 0 40px 120px -40px rgba(227, 234, 241, 0.55);
+}
+
+.project-visual {
+  position: relative;
+  min-height: clamp(320px, 36vw, 500px);
+  border-radius: 18px;
+  overflow: hidden;
+  transform: translateZ(30px);
+}
+
+.project-info {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 2.2vw, 34px) clamp(8px, 1.4vw, 24px) clamp(16px, 2vw, 28px);
+}
+
+.project-top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  margin-bottom: clamp(28px, 5vw, 72px);
+}
+
+.project-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 3.6vw, 3.8rem);
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  margin-bottom: 10px;
+}
+
+.project-tagline {
+  font-size: clamp(1.15rem, 1.6vw, 1.6rem);
+  line-height: 1.15;
+  color: #d3dce6;
+  margin-bottom: 18px;
+}
+
+.project-desc {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.project-result {
+  margin-top: 16px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(244, 247, 250, 0.8);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.project-link {
+  padding: 11px 16px;
+  font-size: 12.5px;
+}
+
+.tag {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: rgba(244, 247, 250, 0.8);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.35s, color 0.35s, background 0.35s;
+}
+
+.tag:hover {
+  border-color: rgba(238, 243, 249, 0.65);
+  color: #fff;
+  background: rgba(232, 238, 245, 0.14);
+}
+
+/* ---- Project visuals ---- */
+.visual {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 28px;
+}
+
+.visual > * {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-card:hover .visual > * {
+  transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * -14px), 0);
+}
+
+.visual-devlens {
+  background: radial-gradient(120% 120% at 15% 10%, #212933 0%, #11151b 45%, #07090c 100%);
+}
+
+.visual-voice {
+  background: radial-gradient(120% 120% at 80% 15%, #1b2129 0%, #14181f 48%, #06070a 100%);
+}
+
+.visual-studyai {
+  background: radial-gradient(120% 120% at 20% 15%, #242c36 0%, #1c222b 48%, #0b0d12 100%);
+}
+
+.visual-board {
+  background: radial-gradient(120% 120% at 75% 15%, #29313c 0%, #191f27 50%, #0a0c11 100%);
+}
+
+.v-label {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  right: 24px;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: rgba(244, 247, 250, 0.55);
+}
+
+.visual-studyai .v-label {
+  color: rgba(244, 247, 250, 0.6);
+}

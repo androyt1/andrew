@@ -98,7 +98,7 @@ export default function Hero({ ready }) {
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: reducedMotion ? 0 : 0.8, delay: reducedMotion ? 0 : 0.7 }}
         >
-          <i /> Available for select work
+          <i /> {profile.availability}
         </motion.span>
       </div>
 
@@ -149,6 +149,20 @@ export default function Hero({ ready }) {
           <a className="hero-mail" href={`mailto:${profile.email}`} data-hover>
             {profile.email}
           </a>
+          <span className="hero-socials">
+            {profile.socials.map((social) => (
+              <a
+                key={social.label}
+                className="hero-social"
+                href={social.url}
+                target="_blank"
+                rel="noreferrer"
+                data-hover
+              >
+                {social.label} ↗
+              </a>
+            ))}
+          </span>
           <span className="hero-loc">{profile.location}</span>
         </div>
         <span className="hero-pad" aria-hidden="true" />

@@ -1,0 +1,52 @@
+/* ============ Experience studio backdrop ============ */
+.experience .exp-bg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.experience .exp-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 5, 7, 0.96) 0%, rgba(4, 5, 7, 0.64) 44%, rgba(4, 5, 7, 0.88) 100%),
+    linear-gradient(180deg, rgba(4, 5, 7, 0.2) 0%, rgba(4, 5, 7, 0.45) 100%);
+}
+
+.experience .exp-bg img {
+  position: absolute;
+  left: 0;
+  top: -12%;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+  opacity: 0.66;
+  filter: saturate(1.05) brightness(0.95);
+  will-change: transform;
+}
+
+.experience > .label,
+.experience .exp-grid {
+  position: relative;
+  z-index: 1;
+}
+
+/* Breathing room before italic split words */
+.display em,
+.contact-title em {
+  padding-left: 0.12em;
+}
+
+/* Real spaces now separate split words; keep the visual rhythm tight */
+.word {
+  margin-right: 0.04em;
+}

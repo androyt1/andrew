@@ -1,0 +1,38 @@
+/* ============ WCAG contrast + keyboard access ============ */
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 10001;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #040507;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translate(-50%, -220%);
+  transition: transform 0.25s var(--ease);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+/* Small text over imagery and light cards: keep AA contrast */
+.v-label,
+.visual-studyai .v-label {
+  color: rgba(244, 247, 250, 0.78);
+}

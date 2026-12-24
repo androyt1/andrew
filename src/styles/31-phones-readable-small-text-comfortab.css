@@ -1,0 +1,90 @@
+/* ============ Phones: readable small text + comfortable tap targets ============ */
+@media (max-width: 720px) {
+  .tag,
+  .v-label,
+  .skill-group h3 span,
+  .hero-top,
+  .ai-sub,
+  .ai-src,
+  .about-portrait .p-loc {
+    font-size: 11px;
+  }
+
+  /* Phone hero footer: email on row one, social links on row two, left of the Ask AI button */
+  .hero {
+    gap: 18px;
+  }
+
+  .hero-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .hero-socials {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ai-fab {
+    font-size: 11px;
+  }
+}
+
+@media (pointer: coarse) {
+  .nav-brand,
+  .nav-cta,
+  .nav-toggle,
+  .hero-mail,
+  .hero-social,
+  .scroll-cue,
+  .contact-mail,
+  .contact-meta a,
+  .footer-bar button,
+  .nav-menu-foot a,
+  .ai-fab,
+  .ai-chip {
+    min-height: 44px;
+  }
+
+  .nav-brand,
+  .hero-mail,
+  .hero-social,
+  .contact-meta a,
+  .footer-bar button,
+  .nav-menu-foot a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-brand {
+    min-width: 44px;
+  }
+
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .contact-mail {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .meta-links {
+    gap: 0;
+  }
+
+  .ai-chip {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ai-icon,
+  .ai-send,
+  .ai-form .ai-icon {
+    width: 44px;
+    height: 44px;
+  }
+}

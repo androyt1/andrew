@@ -62,12 +62,26 @@ export default function Skills() {
                 <span className="mono">0{i + 1}</span>
                 {group.title}
               </h3>
-              <div className="skill-items">
-                {group.items.map((item) => (
-                  <span className="skill-pill" key={item} data-hover>
-                    {item}
-                  </span>
-                ))}
+              <div className="skill-body">
+                <div className="skill-items">
+                  {group.core.map((item) => (
+                    <span className="skill-pill" key={item} data-hover>
+                      {item}
+                    </span>
+                  ))}
+                </div>
+                {group.also.length > 0 && (
+                  <div className="skill-more">
+                    <span className="skill-also mono">Also used</span>
+                    <div className="skill-items">
+                      {group.also.map((item) => (
+                        <span className="skill-pill is-extra" key={item}>
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ))}

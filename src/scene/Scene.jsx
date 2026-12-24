@@ -11,7 +11,7 @@ function damp(current, target, lambda, dt) {
 
 /* Stage layout per screen width (world units; camera at z=5, fov 42). */
 function heroMetrics(w) {
-  if (w > 900) return { x: 0.94, y: 0.16, s: 0.82 };
+  if (w > 900) return { x: 1.05, y: 1.46, s: 0.57 };
   if (w > 600) return { x: 0, y: 0.85, s: 0.62 };
   return { x: 0, y: 0.88, s: 0.44 };
 }

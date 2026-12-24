@@ -6,19 +6,25 @@
 // 2. If GEMINI_API_KEY is set, a free Google Gemini model rewords the matched
 //    CV text into a direct answer. The model sees only that CV text and the
 //    question — no other résumé sections, no chat history.
-// 3. The reworded answer must pass a grounding check (same numbers, same names
-//    and tools, mostly words from the CV). If the check fails, the call times
-//    out, or the key is missing, the verbatim CV answer is returned instead.
+// 3. The reworded answer must pass a grounding check (src/data/grounding.js:
+//    same numbers, same names and tools, mostly words from the CV). If the
+//    check fails, the call times out, or the key is missing, the verbatim CV
+//    answer is returned instead.
+//
+// Browsers may only call it from the live site or the deployment's own host
+// (an Origin header, when present, must match). Set ASK_DEBUG=1 to include the
+// `llm` status field in responses for troubleshooting.
 
-import { getAnswer, violatesEmployerGuard } from '../src/data/assistant.js';
+import { getAnswer } from '../src/data/assistant.js';
+import { groundingIssue } from '../src/data/grounding.js';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const TIMEOUT_MS = 8000;
 const MAX_QUESTION = 200;
-const MAX_WORDS = 110;
-const MAX_NOVEL_RATIO = 0.4;
-const RATE_LIMIT = 20; // LLM calls per IP per minute (best effort)
+const RATE_LIMIT = 20; // LLM calls per IP per minute (best effort, per server instance)
+const DEBUG = process.env.ASK_DEBUG === '1' || process.env.ASK_DEBUG === 'true';
+const SITE_HOSTS = new Set(['andrew-dusky.vercel.app']);
 
 const SYSTEM = [
   "You are the assistant on Andrew Aghoghovwia's portfolio site.",
@@ -32,124 +38,6 @@ const SYSTEM = [
   'Do not write in the first person. Do not mention the CV or the source. Do not add extra context.',
   'Keep the answer under 90 words.',
 ].join(' ');
-
-const SMALL = new Set(
-  (
-    'a an the and or but if then so of in on at to for with from by about into over under between after before during ' +
-    'is are was were be been being am has have had do does did can could may might must will would should shall ' +
-    'he his him she her it its they them their this that these those there here as also very just not no nor ' +
-    'more most some any each both all such than too only own same like via per across within without including ' +
-    'i me my we our you your who whom whose what which when where why how'
-  ).split(' '),
-);
-
-const GENERIC = new Set(
-  (
-    'andrew aghoghovwia candidate professional background experience experienced expertise skilled proficient knowledge ' +
-    'strong solid extensive proven hands hand track record deep good great excellent ability able work works worked ' +
-    'working uses used using build builds built building deliver delivers delivered lead leads led create creates ' +
-    'created design designs designed implement implements implemented develop develops developed engineer engineers ' +
-    'engineered handle handles handled responsible role roles year years skill skills focus focused focuses specialises ' +
-    'specializes career summary overview answer detail details key main core primary current currently present recent ' +
-    'recently include includes including improve improved improves bring brings offer offers show shows make makes made'
-  ).split(' '),
-);
-
-function base(w) {
-  if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
-  if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3);
-  if (w.length > 4 && w.endsWith('ed')) return w.slice(0, -2);
-  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
-  return w;
-}
-
-const GENERIC_BASE = new Set([...GENERIC].map(base));
-
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-function hasToken(hay, token) {
-  return new RegExp(`(?:^|[^a-z0-9])${escapeRe(token)}(?![a-z0-9])`).test(hay);
-}
-
-function wordsOf(text) {
-  return String(text || '').toLowerCase().match(/[a-z][a-z0-9.+#/-]*/g) || [];
-}
-
-// Names, acronyms and tech tokens in the reworded answer: capitalised words
-// after the first word of a sentence, all-caps acronyms, inner capitals such
-// as LangGraph, or anything with a digit or . + # / such as Next.js or D3.js.
-function namedFacts(text) {
-  const out = [];
-  for (const seg of text.split(/[.!?;\n•]+/)) {
-    const raw = seg.match(/[A-Za-z0-9][A-Za-z0-9.+#/_-]*/g) || [];
-    raw.forEach((tok, i) => {
-      const w = tok.replace(/[.,;:!?]+$/, '');
-      if (!w) return;
-      const first = i === 0;
-      const symbolic = /[0-9.+#/]/.test(w);
-      const innerCaps = /[a-z][A-Z]/.test(w);
-      const acronym = /^[A-Z]{2,}$/.test(w);
-      const capital = /^[A-Z]/.test(w) && !first;
-      if (!symbolic && !innerCaps && !acronym && !capital) return;
-      out.push(w.toLowerCase());
-    });
-  }
-  return out;
-}
-
-/**
- * Returns null when the reworded answer stays grounded in the CV text,
- * or a short reason string when it does not.
- */
-export function groundingIssue(answer, source) {
-  const clean = String(answer || '')
-    .replace(/[ \t]+/g, ' ')
-    .trim();
-  if (!clean) return 'empty';
-  if (/NOT_IN_CV/i.test(clean)) return 'refusal';
-  const words = clean.split(/\s+/).filter(Boolean);
-  if (words.length > MAX_WORDS) return 'too long';
-  const sourceWords = source.split(/\s+/).filter(Boolean).length;
-  if (words.length > sourceWords + 25) return 'too long';
-
-  // The same employer guard as the browser RAG: "worked at Google" is refused.
-  if (violatesEmployerGuard(clean)) return 'employer';
-
-  // Only the CV text can ground the answer; the question itself cannot.
-  const hay = source.toLowerCase();
-
-  // Every number in the answer must already be in the CV text.
-  for (const rawNum of clean.match(/\d[\d,./]*/g) || []) {
-    const num = rawNum.replace(/[.,/]+$/, '');
-    if (num && !hay.includes(num)) return `number ${num}`;
-  }
-
-  // Every name, acronym and tech token must already be in the CV text.
-  for (const tok of namedFacts(clean)) {
-    if (tok.length < 2 || GENERIC_BASE.has(base(tok))) continue;
-    if (!hasToken(hay, tok)) return `name ${tok}`;
-  }
-
-  // Most content words must come from the CV text; a few are allowed for
-  // normal rephrasing (verbs, articles, linking words).
-  const allowed = new Set();
-  for (const w of wordsOf(hay)) {
-    allowed.add(w);
-    allowed.add(base(w));
-  }
-  let total = 0;
-  let novel = 0;
-  for (const w of wordsOf(clean)) {
-    const w2 = w.replace(/[.,;:!?]+$/, '');
-    if (w2.length < 3 || SMALL.has(w2)) continue;
-    total += 1;
-    const b = base(w2);
-    if (allowed.has(w2) || allowed.has(b) || GENERIC.has(w2) || GENERIC_BASE.has(b)) continue;
-    novel += 1;
-  }
-  if (total >= 8 && novel / total > MAX_NOVEL_RATIO) return 'novel words';
-  return null;
-}
 
 async function reword(question, cvText) {
   const key = process.env.GEMINI_API_KEY;
@@ -193,6 +81,21 @@ async function reword(question, cvText) {
   return { text, status: 'ok' };
 }
 
+// Browsers send Origin. Allow the live site and the host that served the
+// request (production or a preview deployment). Requests without an Origin
+// header (curl, server-to-server) pass; other sites get 403.
+function originAllowed(req) {
+  const origin = req.headers?.origin;
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).host.toLowerCase();
+    const own = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+    return host === own || SITE_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
 const hits = new Map();
 
 function limited(ip) {
@@ -218,6 +121,12 @@ function clientIp(req) {
   return req.socket?.remoteAddress || 'unknown';
 }
 
+// `llm` is a short status (ok, no-key, http-400, timeout, unverified, ...).
+// Only shown when ASK_DEBUG is on.
+function body(payload, llm) {
+  return DEBUG ? { ...payload, llm } : payload;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -225,16 +134,20 @@ export default async function handler(req, res) {
     res.status(405).json({ error: 'Use POST.' });
     return;
   }
+  if (!originAllowed(req)) {
+    res.status(403).json({ error: 'Origin not allowed.' });
+    return;
+  }
 
-  let body = req.body;
-  if (typeof body === 'string' || Buffer.isBuffer(body)) {
+  let data = req.body;
+  if (typeof data === 'string' || Buffer.isBuffer(data)) {
     try {
-      body = JSON.parse(String(body));
+      data = JSON.parse(String(data));
     } catch {
-      body = null;
+      data = null;
     }
   }
-  const question = typeof body?.question === 'string' ? body.question.trim().slice(0, MAX_QUESTION) : '';
+  const question = typeof data?.question === 'string' ? data.question.trim().slice(0, MAX_QUESTION) : '';
   if (!question) {
     res.status(400).json({ error: 'Missing question.' });
     return;
@@ -243,22 +156,21 @@ export default async function handler(req, res) {
   // Step 1: the local RAG gate. Refusals and small talk never reach the LLM.
   const local = getAnswer(question);
   if (local.refused || !local.source || local.fixed) {
-    res.status(200).json({ ...local, engine: 'cv', llm: 'skipped' });
+    res.status(200).json(body({ ...local, engine: 'cv' }, 'skipped'));
     return;
   }
   if (limited(clientIp(req))) {
-    res.status(200).json({ ...local, engine: 'cv', llm: 'rate-limited' });
+    res.status(200).json(body({ ...local, engine: 'cv' }, 'rate-limited'));
     return;
   }
 
   // Step 2 and 3: reword from the matched CV text only; fall back to verbatim.
-  // `llm` is a short status: ok, no-key, http-400, timeout, unverified, ...
   let result;
   try {
     result = await reword(question, local.text);
   } catch {
     result = { text: null, status: 'error' };
   }
-  if (result.text) res.status(200).json({ text: result.text, source: local.source, engine: 'llm', llm: result.status });
-  else res.status(200).json({ ...local, engine: 'cv', llm: result.status });
+  if (result.text) res.status(200).json(body({ text: result.text, source: local.source, engine: 'llm' }, result.status));
+  else res.status(200).json(body({ ...local, engine: 'cv' }, result.status));
 }

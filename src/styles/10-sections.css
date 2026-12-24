@@ -1,0 +1,30 @@
+/* ============ Sections ============ */
+.section {
+  position: relative;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: clamp(96px, 13vh, 180px) var(--pad);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(36px, 5vw, 72px);
+  color: var(--muted);
+}
+
+.label-index {
+  color: var(--violet);
+}
+
+.label-text {
+  color: var(--ink);
+}
+
+.label-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
+  margin-left: 8px;
+}
