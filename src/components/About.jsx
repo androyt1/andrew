@@ -60,7 +60,7 @@ export default function About() {
           <motion.figure className="about-portrait" {...fadeUp(0.15)}>
             <img
               src={`${import.meta.env.BASE_URL}images/andrew.jpg`}
-              alt="Portrait of Andrew Aghoghovwia wearing glasses and a headset"
+              alt="Portrait of Andrew Aghoghovwia wearing glasses and a denim jacket"
               width="720"
               height="900"
               loading="lazy"

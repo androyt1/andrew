@@ -3218,13 +3218,11 @@ html.perf-low .ai-caret {
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.1) brightness(0.96) sepia(0.16) hue-rotate(182deg) saturate(1.35);
-  transition: transform 0.9s var(--ease), filter 0.5s;
+  transition: transform 0.9s var(--ease);
 }
 
 .about-portrait:hover img {
   transform: scale(1.04);
-  filter: grayscale(1) contrast(1.14) brightness(1.02) sepia(0.16) hue-rotate(182deg) saturate(1.35);
 }
 
 .about-portrait figcaption {
@@ -3264,7 +3262,6 @@ html.perf-low .ai-caret {
   object-fit: cover;
   object-position: 50% 20%;
   border: 1px solid rgba(244, 247, 250, 0.28);
-  filter: grayscale(1) contrast(1.08) brightness(1.02) sepia(0.16) hue-rotate(182deg) saturate(1.35);
 }
 
 @media (hover: none) {
