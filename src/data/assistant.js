@@ -98,7 +98,9 @@ const STOP = new Set(
   main primary key core top current currently present now today recent recently latest
   know knows knew known use uses used using get got gets getting go goes went gone going
   attend attended graduate graduated hold holds held earn earned like likes want wants
-  need needs look looking find talk talking say says said about time`
+  need needs look looking find talk talking say says said about time
+  good great strong skilled proficient proficiency experienced expert familiar familiarity
+  comfortable capable competent solid excellent decent fine okay awesome amazing talented able versed well`
     .split(/\s+/)
     .filter(Boolean),
 );
@@ -428,6 +430,118 @@ function availabilityAnswer() {
   };
 }
 
+// ---------- Skill evidence answers ----------
+// "Is he good with React?" asks how Andrew uses a skill. The answer names the
+// skill from resume.js and lists every résumé line that mentions it (profile,
+// roles, projects, courses). Every line is quoted from the résumé.
+
+const SKILL_ITEMS = skillGroups
+  .flatMap((g) => [
+    ...g.core.map((name) => ({ name, group: g.title, core: true })),
+    ...g.also.map((name) => ({ name, group: g.title, core: false })),
+  ])
+  .map((item) => {
+    const primaryName = item.name.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    return { ...item, primaryName, primaryTokens: tokensOf(primaryName), allTokens: tokensOf(item.name) };
+  });
+
+// Words that can sit next to a skill name without changing the question.
+const SKILL_PROBE = new Set([
+  'experience', 'project', 'skill', 'knowledge', 'background', 'profile', 'level', 'detail', 'details',
+]);
+
+// Word-boundary, case-insensitive match that accepts a plural (Design System(s)).
+function termRegex(term) {
+  let core = term;
+  let plural = false;
+  if (!/^[A-Z0-9()&.+#/ -]+$/.test(core)) {
+    if (/s$/i.test(core) && !/ss$/i.test(core)) core = core.slice(0, -1);
+    plural = true;
+  }
+  const body =
+    core.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+') + (plural ? 's?' : '');
+  return new RegExp(`(?:^|[^a-z0-9])${body}(?![a-z0-9])`, 'i');
+}
+
+function sentences(text) {
+  // Split after . ! ? only when a space follows, so "Next.js" stays in one piece.
+  return String(text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
+function joinList(list) {
+  if (list.length < 2) return list[0] || '';
+  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+}
+
+function skillEvidenceAnswer(qTokens) {
+  const coverage = qTokens.filter((t) => !SKILL_PROBE.has(t));
+  if (!coverage.length) return null;
+  const covered = new Set(coverage);
+  const fit = SKILL_ITEMS.filter(
+    (it) => it.primaryTokens.length && it.primaryTokens.every((t) => covered.has(t)),
+  );
+  if (!fit.length) return null;
+
+  // Pick the fewest skill entries that cover every skill word in the question.
+  const uncovered = new Set(coverage);
+  const chosen = [];
+  while (uncovered.size && chosen.length < 3) {
+    const next = fit
+      .filter((it) => !chosen.includes(it))
+      .map((it) => ({ it, gain: it.allTokens.filter((t) => uncovered.has(t)).length }))
+      .filter((c) => c.gain > 0)
+      .sort(
+        (a, b) =>
+          b.gain - a.gain ||
+          Number(b.it.core) - Number(a.it.core) ||
+          a.it.primaryName.length - b.it.primaryName.length,
+      )[0];
+    if (!next) break;
+    chosen.push(next.it);
+    next.it.allTokens.forEach((t) => uncovered.delete(t));
+  }
+  if (uncovered.size || !chosen.length) return null;
+
+  const head = `${chosen.map((it) => `${it.name} — ${it.group} (${it.core ? 'core skill' : 'also used'})`).join('; ')}.`;
+  const lines = [];
+  const seen = new Set();
+  const add = (line) => {
+    if (line && !seen.has(line)) {
+      seen.add(line);
+      lines.push(line);
+    }
+  };
+
+  for (const it of chosen) {
+    const re = termRegex(it.primaryName);
+    for (const s of sentences(profile.summary)) if (re.test(s)) add(`Profile: ${s.trim()}`);
+    for (const job of experience) {
+      const hits = job.bullets.filter((b) => re.test(b));
+      if (hits.length) {
+        for (const bullet of hits) add(`${job.company}: ${bullet}`);
+      } else if (job.context && re.test(job.context)) {
+        add(`${job.company}: ${job.context}`);
+      }
+    }
+    const stackHits = [];
+    for (const p of projects) {
+      if (p.stack.some((s) => re.test(s))) stackHits.push(p.title);
+      if (re.test(p.tagline)) add(`${p.title}: ${p.tagline}`);
+      for (const s of sentences(p.description)) if (re.test(s)) add(`${p.title}: ${s.trim()}`);
+    }
+    if (stackHits.length) {
+      add(`Projects: ${joinList(stackHits)} ${stackHits.length > 1 ? 'list' : 'lists'} ${it.primaryName} in the stack.`);
+    }
+    for (const ed of education) if (re.test(`${ed.title} ${ed.place}`)) add(`Education: ${ed.title} — ${ed.place}`);
+  }
+
+  return {
+    text: [head, ...lines.slice(0, 8).map((l) => `• ${l}`)].join('\n'),
+    source: `CV · ${chosen.map((it) => it.primaryName).join(' + ')}`,
+    fixed: true,
+  };
+}
+
 function scoreChunk(chunk, qTokens) {
   let score = 0;
   const denom = K1 * (1 - B + (B * chunk.dl) / AVGDL);
@@ -483,6 +597,11 @@ export function getAnswer(question) {
 
   // Grounding gate: every content word must exist in the résumé.
   if (qTokens.some((t) => !VOCAB.has(t))) return refuse();
+
+  // A question about a named skill gets the skill line plus the résumé lines
+  // that mention it ("is Andrew good with React?" -> React evidence).
+  const evidence = skillEvidenceAnswer(qTokens);
+  if (evidence) return evidence;
 
   const rawTokens = tokensOf(raw, false);
   const skills = CHUNKS.find((c) => c.id === 'skills');
