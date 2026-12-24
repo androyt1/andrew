@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// GitHub Pages serves the site at /andrew/. The dev server stays at the root.
+// GitHub Pages serves the site at /andrew/. Vercel serves it at the root.
+// The dev server stays at the root too.
+const buildBase = process.env.VERCEL ? '/' : '/andrew/';
+
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/andrew/' : '/',
+  base: command === 'build' ? buildBase : '/',
   plugins: [react()],
   server: { host: '127.0.0.1', port: 5173 },
   build: {

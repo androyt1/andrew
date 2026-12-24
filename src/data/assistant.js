@@ -7,11 +7,14 @@
 //    the match is weak, the assistant says the answer is not in the CV.
 //
 // Runs fully in the browser. No network calls, no API key, no guessing.
+// On Vercel, /api/ask may ask a free LLM to reword a verified answer. The model
+// sees only the matched CV text, and the server checks the reworded text
+// against it before it is shown; otherwise this verbatim answer is used.
 
 import { profile, stats, experience, projects, skillGroups, education } from './resume.js';
 
 export const GREETING =
-  "Hi — I'm Andrew's résumé assistant. I only quote his CV, word for word, and show the source. If it's not in the resume, I won't guess.";
+  "Hi — I'm Andrew's résumé assistant. I only answer from his CV and I show the source. If it's not in the resume, I won't guess.";
 
 export const SUGGESTIONS = [
   "What's Andrew's experience with RAG and agents?",
@@ -334,7 +337,7 @@ const DURATION = new Set(['year', 'month', 'week', 'day', 'decade', 'long']);
 
 // "Did he work at Google?" -> Google is not an employer in the CV, so refuse.
 // (Google only appears in the CV as "Google Cloud Logging", a product name.)
-function violatesEmployerGuard(question) {
+export function violatesEmployerGuard(question) {
   const s = normalize(question);
   const m = s.match(
     /\b(work|works|worked|working|employ|employed|employment|job|role|position)\b[^.;?!]*?\b(at|for)\s+((?:[a-z0-9.+#-]+\s*){1,3})/,

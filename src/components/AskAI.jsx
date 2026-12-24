@@ -38,10 +38,37 @@ const SendIcon = () => (
 );
 
 /**
- * "Ask my AI" panel. A retrieval assistant that runs fully in the browser:
- * every answer is quoted from Andrew's résumé with its source, and questions
- * the résumé cannot answer are refused. Optional voice input and read-aloud
- * use the browser's built-in speech APIs when they are available.
+ * Ask the optional serverless function (Vercel) for an AI-reworded answer.
+ * Returns null on static hosting, a missing key, a timeout or any error, so the
+ * panel falls back to the verbatim résumé answer computed in the browser.
+ */
+async function askServer(question) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8500);
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}api/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && typeof data.text === 'string' && data.text.trim() ? data : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * "Ask my AI" panel. The browser RAG decides whether the résumé can answer
+ * the question and refuses anything it cannot ground. On Vercel, a grounded
+ * answer may be reworded by a free LLM and checked against the CV text; on
+ * static hosting, or if that call fails, the verbatim CV answer is shown.
+ * Optional voice input and read-aloud use the browser's built-in speech APIs
+ * when they are available.
  */
 export default function AskAI() {
   const [open, setOpen] = useState(false);
@@ -58,6 +85,8 @@ export default function AskAI() {
   const streamRef = useRef(null);
   const recRef = useRef(null);
   const speakRef = useRef(false);
+  const openRef = useRef(false);
+  openRef.current = open;
 
   const speechOK = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const micOK =
@@ -154,42 +183,61 @@ export default function AskAI() {
     }
   };
 
-  const streamAnswer = (id, full) => {
+  const streamAnswer = (id, full, engine = 'cv') => {
     clearInterval(streamRef.current);
-    if (isLow || reducedMotion) {
-      setMessages((list) => list.map((m) => (m.id === id ? { ...m, text: full } : m)));
+    const finish = () => {
       setBusy(false);
-      if (speakRef.current) say(full);
+      if (speakRef.current && openRef.current) say(full);
+    };
+    const paint = (text) =>
+      setMessages((list) => list.map((m) => (m.id === id ? { ...m, text, engine } : m)));
+    if (isLow || reducedMotion) {
+      paint(full);
+      finish();
       return;
     }
     let shown = 0;
     const step = Math.max(3, Math.ceil(full.length / 70));
     streamRef.current = setInterval(() => {
       shown = Math.min(full.length, shown + step);
-      const slice = full.slice(0, shown);
-      setMessages((list) => list.map((m) => (m.id === id ? { ...m, text: slice } : m)));
+      paint(full.slice(0, shown));
       if (shown >= full.length) {
         clearInterval(streamRef.current);
-        setBusy(false);
-        if (speakRef.current) say(full);
+        finish();
       }
     }, 26);
   };
 
-  const ask = (raw) => {
+  const ask = async (raw) => {
     const q = raw.trim().slice(0, 200);
     if (!q || busy) return;
     stopSpeaking();
-    const answer = getAnswer(q);
+    const local = getAnswer(q);
     const aiId = ++msgId;
     setMessages((list) => [
       ...list,
       { id: ++msgId, role: 'user', text: q },
-      { id: aiId, role: 'ai', text: '', source: answer.source },
+      { id: aiId, role: 'ai', text: '', source: local.source },
     ]);
     setInput('');
     setBusy(true);
-    streamAnswer(aiId, answer.text);
+
+    // Refusals and small talk are final in the browser; never sent to a server.
+    if (local.refused || !local.source) {
+      streamAnswer(aiId, local.text, 'cv');
+      return;
+    }
+
+    const remote = await askServer(q);
+    if (remote) {
+      if (remote.source && remote.source !== local.source) {
+        const source = remote.source;
+        setMessages((list) => list.map((m) => (m.id === aiId ? { ...m, source } : m)));
+      }
+      streamAnswer(aiId, remote.text, remote.engine === 'llm' ? 'llm' : 'cv');
+    } else {
+      streamAnswer(aiId, local.text, 'cv');
+    }
   };
 
   const toggleMic = () => {
@@ -273,7 +321,7 @@ export default function AskAI() {
                 />
                 <div>
                   <strong className="ai-title">Andrew’s AI</strong>
-                  <span className="ai-sub mono">Quotes his résumé · runs in your browser</span>
+                  <span className="ai-sub mono">Answers only from his résumé</span>
                 </div>
               </div>
               <div className="ai-head-actions">
@@ -301,7 +349,10 @@ export default function AskAI() {
                   {m.text}
                   {busy && m.id === last?.id && <span className="ai-caret" aria-hidden="true" />}
                   {m.role === 'ai' && m.source && !(busy && m.id === last?.id) && (
-                    <span className="ai-src mono">{m.source}</span>
+                    <span className="ai-src mono">
+                      {m.source}
+                      {m.engine === 'llm' ? ' · reworded by AI' : ''}
+                    </span>
                   )}
                 </div>
               ))}
