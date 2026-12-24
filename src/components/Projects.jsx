@@ -68,9 +68,22 @@ function ProjectCard({ project, index }) {
       viewport={{ once: true, margin: '-10%' }}
       transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="project-visual" data-hover>
-        <ProjectVisual project={project} />
-      </div>
+      {project.url ? (
+        <a
+          className="project-visual is-link"
+          href={project.url}
+          target="_blank"
+          rel="noreferrer"
+          data-hover
+          aria-label={`Open ${project.title} — ${project.tagline}`}
+        >
+          <ProjectVisual project={project} />
+        </a>
+      ) : (
+        <div className="project-visual">
+          <ProjectVisual project={project} />
+        </div>
+      )}
 
       <div className="project-info">
         <div className="project-top mono">
@@ -80,6 +93,7 @@ function ProjectCard({ project, index }) {
         <h3 className="project-title">{project.title}</h3>
         <div className="project-tagline serif">{project.tagline}</div>
         <p className="project-desc">{project.description}</p>
+        {project.result && <p className="project-result mono">{project.result}</p>}
         <div className="project-stack">
           {project.stack.map((tech) => (
             <span className="tag mono" key={tech}>
@@ -87,6 +101,22 @@ function ProjectCard({ project, index }) {
             </span>
           ))}
         </div>
+        {(project.url || project.repo) && (
+          <div className="project-links">
+            {project.url && (
+              <a className="cta cta-ghost project-link" href={project.url} target="_blank" rel="noreferrer" data-hover>
+                <span>Live site</span>
+                <span className="cta-arrow">↗</span>
+              </a>
+            )}
+            {project.repo && (
+              <a className="cta cta-ghost project-link" href={project.repo} target="_blank" rel="noreferrer" data-hover>
+                <span>Code</span>
+                <span className="cta-arrow">↗</span>
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </motion.article>
   );

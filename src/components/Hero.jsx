@@ -114,10 +114,21 @@ export default function Hero({ ready }) {
             I engineer the interface layer of AI products — fast, accessible and cinematic.
             Ten years of enterprise frontends, now paired with agentic AI, RAG and voice.
           </p>
-          <button className="cta" ref={ctaRef} data-hover onClick={() => scrollTo('#work')}>
-            <span>Explore selected work</span>
-            <span className="cta-arrow">↘</span>
-          </button>
+          <div className="hero-actions">
+            <button className="cta" ref={ctaRef} data-hover onClick={() => scrollTo('#work')}>
+              <span>Explore selected work</span>
+              <span className="cta-arrow">↘</span>
+            </button>
+            <a
+              className="cta cta-ghost"
+              href={`${import.meta.env.BASE_URL}andrew-cv.pdf`}
+              download="Andrew-Aghoghovwia-CV.pdf"
+              data-hover
+            >
+              <span>Download CV</span>
+              <span className="cta-arrow">↓</span>
+            </a>
+          </div>
         </motion.div>
       </div>
 

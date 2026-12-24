@@ -1,7 +1,7 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { scrollState, pointer } from '../lib/scroll';
+import { scrollState, pointer, fx } from '../lib/scroll';
 import { isLow, reducedMotion } from '../lib/device';
 import { AutoModel, Lights, MODEL_URLS } from './models';
 
@@ -393,6 +393,18 @@ function Particles() {
 
 const LAPTOP_YAW = -0.3;
 
+/** Tells the preloader that the laptop model is on screen (first drawn frame). */
+function ReadySignal() {
+  const fired = useRef(false);
+  useFrame(() => {
+    if (fired.current) return;
+    fired.current = true;
+    fx.heroReady = true;
+    window.dispatchEvent(new Event('hero-ready'));
+  });
+  return null;
+}
+
 function HeroStage() {
   const group = useRef();
   const stage = useRef();
@@ -442,6 +454,7 @@ function HeroStage() {
             emissiveScreen="#bdc9d5"
             screenContent={(placement) => <ScreenCode placement={placement} />}
           />
+          <ReadySignal />
         </group>
       </Suspense>
 

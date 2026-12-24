@@ -42,7 +42,11 @@ const SendIcon = () => (
  * Returns null on static hosting, a missing key, a timeout or any error, so the
  * panel falls back to the verbatim résumé answer computed in the browser.
  */
+// GitHub Pages only serves static files, so skip the extra request there.
+const staticMirror = typeof window !== 'undefined' && /(^|\.)github\.io$/i.test(window.location.hostname);
+
 async function askServer(question) {
+  if (staticMirror) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8500);
   try {

@@ -242,7 +242,7 @@ export default async function handler(req, res) {
 
   // Step 1: the local RAG gate. Refusals and small talk never reach the LLM.
   const local = getAnswer(question);
-  if (local.refused || !local.source) {
+  if (local.refused || !local.source || local.fixed) {
     res.status(200).json({ ...local, engine: 'cv', llm: 'skipped' });
     return;
   }

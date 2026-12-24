@@ -80,6 +80,9 @@ export const experience = [
   },
 ];
 
+// `url` (live demo), `repo` (source code) and `result` (one outcome line) are
+// optional. Fill in the real values and the card shows the link button, makes
+// the image clickable and prints the result. Empty values show nothing.
 export const projects = [
   {
     index: '01',
@@ -90,6 +93,9 @@ export const projects = [
       'Analyses public repositories and auto-generates codebase summaries, stack breakdowns, code-quality reports and README drafts.',
     stack: ['React', 'TypeScript', 'Claude API'],
     variant: 'devlens',
+    url: '',
+    repo: '',
+    result: '',
     image: asset('images/devlens.jpg'),
   },
   {
@@ -101,6 +107,9 @@ export const projects = [
       'A production RAG pipeline that ingests résumé data into Pinecone and answers recruiter questions out loud — voice queries in, traced and cited responses back.',
     stack: ['Python', 'FastAPI', 'LangGraph', 'Pinecone', 'LangSmith', 'Next.js'],
     variant: 'voice',
+    url: '',
+    repo: '',
+    result: '',
     image: asset('images/voice.jpg'),
   },
   {
@@ -112,6 +121,9 @@ export const projects = [
       'A context-aware assistant that lets users upload documents and query them in natural language, with multimodal PDF analysis.',
     stack: ['Next.js', 'OpenAI', 'Gemini Vision', 'RAG'],
     variant: 'studyai',
+    url: '',
+    repo: '',
+    result: '',
     image: asset('images/studyai.jpg'),
   },
   {
@@ -123,6 +135,9 @@ export const projects = [
       'A collaborative workspace with live cursors, threaded comments and Markdown autosave — Google Docs-style interactions.',
     stack: ['React', 'WebSockets', 'Supabase', 'TypeScript', 'Next.js'],
     variant: 'board',
+    url: '',
+    repo: '',
+    result: '',
     image: asset('images/board.jpg'),
   },
 ];

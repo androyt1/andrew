@@ -7,6 +7,7 @@ export const scrollState = {
 
 export const fx = {
   burst: 0,
+  heroReady: false,
 };
 
 let lenisInstance = null;

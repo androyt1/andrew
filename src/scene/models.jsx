@@ -2,7 +2,6 @@ import { useLoader } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { isLow } from '../lib/device';
 
 // Public assets live under the site base: '/' locally, '/andrew/' on GitHub Pages.
 const BASE = import.meta.env.BASE_URL;
@@ -13,12 +12,9 @@ export const MODEL_URLS = {
   robot: `${BASE}models/robot-expressive.glb`,
 };
 
-// Low-end devices only preload the hero model; the rest load as they scroll near.
-if (isLow) {
-  useLoader.preload(GLTFLoader, MODEL_URLS.laptop);
-} else {
-  Object.values(MODEL_URLS).forEach((url) => useLoader.preload(GLTFLoader, url));
-}
+// Preload only the hero model. The desk and robot load when their section
+// comes near the viewport (SectionScene mounts them on intersection).
+useLoader.preload(GLTFLoader, MODEL_URLS.laptop);
 
 export function Lights({ simple = false }) {
   return (

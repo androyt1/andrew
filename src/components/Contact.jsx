@@ -67,6 +67,15 @@ export default function Contact() {
             {profile.email}
             <span aria-hidden="true">↗</span>
           </a>
+          <a
+            className="cta cta-ghost contact-cv"
+            href={`${import.meta.env.BASE_URL}andrew-cv.pdf`}
+            download="Andrew-Aghoghovwia-CV.pdf"
+            data-hover
+          >
+            <span>Download CV</span>
+            <span className="cta-arrow">↓</span>
+          </a>
         </div>
       </div>
 

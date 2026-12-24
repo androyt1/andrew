@@ -1,3 +1,44 @@
+/* ============ Fonts (self-hosted, latin subset) ============ */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/instrument-serif-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: swap;
+  src: url('./assets/fonts/space-grotesk-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url('./assets/fonts/syne-latin.woff2') format('woff2');
+}
+
 /* ============ Tokens ============ */
 :root {
   --bg: #040507;
@@ -570,6 +611,29 @@ main {
   transform: rotate(-45deg);
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cta-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(244, 247, 250, 0.36);
+}
+
+.cta-ghost:hover {
+  background: rgba(244, 247, 250, 0.1);
+  border-color: rgba(238, 243, 249, 0.78);
+  box-shadow: 0 18px 50px -18px rgba(238, 243, 249, 0.4);
+}
+
+.cta-ghost:hover .cta-arrow {
+  transform: translateY(3px);
+}
+
 .hero-bottom {
   display: flex;
   align-items: center;
@@ -1055,6 +1119,25 @@ main {
   gap: 8px;
   margin-top: auto;
   padding-top: 28px;
+}
+
+.project-result {
+  margin-top: 16px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(244, 247, 250, 0.8);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.project-link {
+  padding: 11px 16px;
+  font-size: 12.5px;
 }
 
 .tag {
@@ -1630,6 +1713,10 @@ main {
 
 .contact-mail:hover span {
   transform: translate(5px, -5px);
+}
+
+.contact-cv {
+  margin-top: 22px;
 }
 
 .contact-meta {

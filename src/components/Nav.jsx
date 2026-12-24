@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { scrollTo } from '../lib/scroll';
+import { profile } from '../data/resume';
 import useMagnetic from '../lib/useMagnetic';
 
 const links = [
@@ -113,8 +114,8 @@ export default function Nav({ ready }) {
               ))}
             </nav>
             <div className="nav-menu-foot mono">
-              <a href="mailto:androy1@gmail.com">androy1@gmail.com</a>
-              <span>Carshalton, London, UK</span>
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              <span>{profile.location}</span>
             </div>
           </motion.div>
         )}

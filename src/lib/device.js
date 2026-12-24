@@ -21,7 +21,9 @@ function detect() {
   const slowNet = /(^|-)2g$/.test(conn.effectiveType || '');
   // Append ?perf=low to the URL to preview the low-end experience on any device.
   const forcedLow = new URLSearchParams(window.location.search).get('perf') === 'low';
-  const low = forcedLow || isReduced || saveData || slowNet || cores <= 4 || mem <= 4;
+  // Phones and small screens take the light path too: fewer particles, smaller
+  // 3D canvases and a single preloaded model.
+  const low = forcedLow || isReduced || saveData || slowNet || cores <= 4 || mem <= 4 || coarse || narrow;
 
   return { low, reduced: isReduced, coarse, mobile: coarse || narrow };
 }

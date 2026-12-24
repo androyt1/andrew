@@ -22,6 +22,7 @@ export const SUGGESTIONS = [
   'Tell me about his time at HSBC.',
   'What projects has he built?',
   'What is his education?',
+  'Can I download his CV?',
 ];
 
 export const NO_ANSWER =
@@ -56,6 +57,8 @@ const CONTRACTIONS = [
 
 function normalize(text) {
   let s = String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201c\u201d]/g, '"');
@@ -380,6 +383,22 @@ function refuse() {
   return { text: NO_ANSWER, source: null, refused: true };
 }
 
+// Words that can be part of a "where is the CV" question without needing a CV chunk.
+const CV_EXTRA = new Set([
+  'cv', 'resume', 'pdf', 'download', 'get', 'send', 'share', 'view', 'see', 'open',
+  'link', 'file', 'copy', 'button', 'find', 'read', 'access', 'grab',
+]);
+
+// A fixed answer about the PDF itself (not a CV fact), so the server never
+// sends it to the LLM.
+function cvAnswer() {
+  return {
+    text: `Yes — use the "Download CV" button at the top of this page, or open the PDF directly: ${profile.website}/andrew-cv.pdf`,
+    source: 'CV · Download',
+    fixed: true,
+  };
+}
+
 function scoreChunk(chunk, qTokens) {
   let score = 0;
   const denom = K1 * (1 - B + (B * chunk.dl) / AVGDL);
@@ -418,6 +437,12 @@ export function getAnswer(question) {
     if (s.re.test(norm)) return { text: s.text, source: null };
   }
   if (IDENTITY.test(norm)) return { text: identityChunk.text, source: identityChunk.source };
+
+  // "Can I download his CV?" / "Does he have a resume?" -> point to the PDF.
+  if (/\b(download|pdf|cv|resume)\b/.test(norm)) {
+    const rest = tokensOf(norm, false).filter((t) => !STOP.has(t) && !CV_EXTRA.has(t));
+    if (!rest.length) return cvAnswer();
+  }
 
   if (violatesEmployerGuard(raw)) return refuse();
 
