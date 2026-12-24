@@ -4,12 +4,13 @@ import SectionLabel from './SectionLabel';
 import AnimatedHeading from './AnimatedHeading';
 import { gsap } from '../lib/gsap';
 import { isLow } from '../lib/device';
+import { scrollTo } from '../lib/scroll';
 import { projects } from '../data/resume';
 
 const VISUAL_LABELS = {
-  meridian: 'Live Postgres · row-level tenant isolation',
+  devlens: 'GitHub API · Claude analysis · README drafts',
   voice: 'Voice · Pinecone retrieval · LangSmith traces',
-  marginalia: 'pgvector semantic search · streamed citations',
+  studyai: 'Multimodal PDF analysis · cited answers',
   board: 'Live cursors · threaded comments · autosave',
 };
 
@@ -159,6 +160,18 @@ export default function Projects() {
         {projects.map((project, i) => (
           <ProjectCard project={project} index={i} key={project.title} />
         ))}
+        <article className="project-card project-cta">
+          <div className="project-cta-in">
+            <span className="mono">More on request</span>
+            <p className="project-cta-line">
+              Case studies, code walkthroughs and references — <em>just ask.</em>
+            </p>
+            <button className="cta" onClick={() => scrollTo('#contact')} data-hover>
+              <span>Let’s talk</span>
+              <span className="cta-arrow">→</span>
+            </button>
+          </div>
+        </article>
       </div>
 
       <div className="work-progress mono" aria-hidden="true">

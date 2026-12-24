@@ -130,10 +130,13 @@ export default function Hero({ ready }) {
         <button className="scroll-cue" data-hover onClick={() => scrollTo('#about')}>
           <span className="scroll-line" /> Scroll to explore
         </button>
-        <a className="hero-mail" href={`mailto:${profile.email}`} data-hover>
-          {profile.email}
-        </a>
-        <span className="hero-loc">{profile.location}</span>
+        <div className="hero-meta">
+          <a className="hero-mail" href={`mailto:${profile.email}`} data-hover>
+            {profile.email}
+          </a>
+          <span className="hero-loc">{profile.location}</span>
+        </div>
+        <span className="hero-pad" aria-hidden="true" />
       </motion.div>
     </section>
   );

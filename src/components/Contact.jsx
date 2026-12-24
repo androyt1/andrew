@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import SectionLabel from './SectionLabel';
 import AnimatedHeading from './AnimatedHeading';
 import SectionScene from '../scene/SectionScene';
+import LiveClock from './LiveClock';
 import { profile } from '../data/resume';
 import { scrollTo } from '../lib/scroll';
 import { gsap } from '../lib/gsap';
@@ -86,11 +87,22 @@ export default function Contact() {
             {profile.website} ↗
           </a>
         </div>
+        <div>
+          <span className="mono">Elsewhere</span>
+          <div className="meta-links">
+            {profile.socials.map((social) => (
+              <a key={social.label} href={social.url} target="_blank" rel="noreferrer" data-hover>
+                {social.label} ↗
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="footer-bar mono">
         <span>© 2026 Andrew Aghoghovwia</span>
-        <span className="footer-mid">Designed &amp; engineered with React, Three.js &amp; intent</span>
+        <span className="footer-mid">Now: building agentic LLM workflows &amp; RAG pipelines</span>
+        <LiveClock />
         <button onClick={() => scrollTo('#top')} data-hover>
           Back to top ↑
         </button>
