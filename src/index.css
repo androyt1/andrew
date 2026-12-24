@@ -3192,3 +3192,84 @@ html.perf-low .ai-caret {
     animation: none;
   }
 }
+
+/* ============ Portrait in About + AI avatar ============ */
+.about-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.about-portrait {
+  position: relative;
+  margin: 0;
+  width: clamp(158px, 15vw, 208px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 247, 250, 0.16);
+  background: #0c0f14;
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, 0.85);
+}
+
+.about-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.1) brightness(0.96) sepia(0.16) hue-rotate(182deg) saturate(1.35);
+  transition: transform 0.9s var(--ease), filter 0.5s;
+}
+
+.about-portrait:hover img {
+  transform: scale(1.04);
+  filter: grayscale(1) contrast(1.14) brightness(1.02) sepia(0.16) hue-rotate(182deg) saturate(1.35);
+}
+
+.about-portrait figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px 12px;
+  border-top: 1px solid rgba(244, 247, 250, 0.1);
+}
+
+.about-portrait .p-name {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.about-portrait .p-loc {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(244, 247, 250, 0.74);
+}
+
+.ai-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ai-avatar {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border: 1px solid rgba(244, 247, 250, 0.28);
+  filter: grayscale(1) contrast(1.08) brightness(1.02) sepia(0.16) hue-rotate(182deg) saturate(1.35);
+}
+
+@media (hover: none) {
+  .about-portrait,
+  .about-portrait:hover img {
+    transform: none;
+  }
+}

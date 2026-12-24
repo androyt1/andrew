@@ -261,9 +261,19 @@ export default function AskAI() {
             transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] }}
           >
             <header className="ai-head">
-              <div>
-                <strong className="ai-title">Andrew’s AI</strong>
-                <span className="ai-sub mono">Grounded in his CV · runs in your browser</span>
+              <div className="ai-id">
+                <img
+                  className="ai-avatar"
+                  src={`${import.meta.env.BASE_URL}images/andrew.jpg`}
+                  alt=""
+                  width="34"
+                  height="34"
+                  draggable="false"
+                />
+                <div>
+                  <strong className="ai-title">Andrew’s AI</strong>
+                  <span className="ai-sub mono">Grounded in his CV · runs in your browser</span>
+                </div>
               </div>
               <div className="ai-head-actions">
                 {speechOK && (

@@ -53,9 +53,26 @@ export default function About() {
       <SectionLabel index="01">About</SectionLabel>
 
       <div className="about-head">
-        <AnimatedHeading
-          parts={[{ text: 'Ten years of building interfaces that feel' }, { em: true, text: 'alive.' }]}
-        />
+        <div className="about-lead">
+          <AnimatedHeading
+            parts={[{ text: 'Ten years of building interfaces that feel' }, { em: true, text: 'alive.' }]}
+          />
+          <motion.figure className="about-portrait" {...fadeUp(0.15)}>
+            <img
+              src={`${import.meta.env.BASE_URL}images/andrew.jpg`}
+              alt="Portrait of Andrew Aghoghovwia wearing glasses and a headset"
+              width="720"
+              height="900"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+            <figcaption>
+              <span className="p-name">Andrew Aghoghovwia</span>
+              <span className="p-loc mono">Carshalton, London, UK</span>
+            </figcaption>
+          </motion.figure>
+        </div>
 
         <motion.div className="about-right" {...fadeUp(0.1)}>
           <p>{profile.summary}</p>
