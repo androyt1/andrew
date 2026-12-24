@@ -32,7 +32,7 @@ export default function Experience() {
   return (
     <section className="section experience" id="experience" ref={rootRef}>
       <div className="exp-bg" aria-hidden="true">
-        <img src="/images/studio.jpg" alt="" loading="lazy" decoding="async" draggable="false" />
+        <img src={`${import.meta.env.BASE_URL}images/studio.jpg`} alt="" loading="lazy" decoding="async" draggable="false" />
       </div>
       <SectionLabel index="02">Experience</SectionLabel>
 

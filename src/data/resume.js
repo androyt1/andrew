@@ -1,3 +1,6 @@
+// Public assets live under the site base: '/' locally, '/andrew/' on GitHub Pages.
+const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
+
 export const profile = {
   firstName: 'Andrew',
   lastName: 'Aghoghovwia',
@@ -83,7 +86,7 @@ export const projects = [
       'An AI assistant that answers directly from live Postgres — product specs, policy docs and order history. Row-level security enforces strict tenant isolation.',
     stack: ['React', 'TypeScript', 'Next.js', 'OpenAI LLM', 'RAG', 'Stripe', 'Vercel'],
     variant: 'meridian',
-    image: '/images/meridian.jpg',
+    image: asset('images/meridian.jpg'),
   },
   {
     index: '02',
@@ -94,7 +97,7 @@ export const projects = [
       'A production RAG pipeline that ingests résumé data into Pinecone and answers recruiter questions with traced, cited responses over voice.',
     stack: ['React', 'Next.js', 'TypeScript', 'Python', 'FastAPI', 'LangChain', 'LangGraph', 'Pinecone', 'LangSmith', 'Three.js'],
     variant: 'voice',
-    image: '/images/voice.jpg',
+    image: asset('images/voice.jpg'),
   },
   {
     index: '03',
@@ -105,7 +108,7 @@ export const projects = [
       'Upload a PDF and question it by voice or text. Semantic search through pgvector delivers streamed, cited answers.',
     stack: ['Next.js', 'React', 'TypeScript', 'Supabase (pgvector)', 'OpenAI', 'Vercel'],
     variant: 'marginalia',
-    image: '/images/marginalia.jpg',
+    image: asset('images/marginalia.jpg'),
   },
   {
     index: '04',
@@ -116,7 +119,7 @@ export const projects = [
       'A collaborative board with live cursors, threaded comments and Markdown autosave — built for teams that think in real time.',
     stack: ['React', 'WebSockets', 'Supabase', 'TypeScript', 'Next.js', 'Vercel'],
     variant: 'board',
-    image: '/images/board.jpg',
+    image: asset('images/board.jpg'),
   },
 ];
 

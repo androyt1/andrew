@@ -4,10 +4,13 @@ import { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { isLow } from '../lib/device';
 
+// Public assets live under the site base: '/' locally, '/andrew/' on GitHub Pages.
+const BASE = import.meta.env.BASE_URL;
+
 export const MODEL_URLS = {
-  laptop: '/models/laptop.glb',
-  desk: '/models/desk.glb',
-  robot: '/models/robot-expressive.glb',
+  laptop: `${BASE}models/laptop.glb`,
+  desk: `${BASE}models/desk.glb`,
+  robot: `${BASE}models/robot-expressive.glb`,
 };
 
 // Low-end devices only preload the hero model; the rest load as they scroll near.
