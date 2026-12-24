@@ -11,11 +11,11 @@ function damp(current, target, lambda, dt) {
 
 /* Stage layout per screen size (world units; camera at z=5, fov 42). */
 const HALF_H = 5 * Math.tan((21 * Math.PI) / 180); // half visible height at z=0
-const LAPTOP_TOP = 0.28; // visible top above the group origin at s=0.57 (tilt + bob)
-const LAPTOP_BOTTOM = 0.78; // visible bottom below the group origin at s=0.57
+const LAPTOP_TOP = 0.3; // visible top above the group origin at s=0.57 (tilt + bob)
+const LAPTOP_BOTTOM = 0.6; // visible bottom below the group origin at s=0.57
 const LAPTOP_SCALE = 0.57;
-const PERSPECTIVE = 1.08; // near parts of the laptop look larger (camera at z=5)
-const FLOAT_TRAVEL = 0.1; // pointer parallax + bob margin
+const PERSPECTIVE = 1.06; // near parts of the laptop look larger (camera at z=5)
+const FLOAT_TRAVEL = 0.06; // pointer parallax margin
 
 /*
  * Desktop: keep the laptop inside the band between the fixed nav and the
@@ -31,7 +31,7 @@ function heroMetrics(w, meas) {
     const topWorld = (HALF_H - safeTop * worldPerPx) / PERSPECTIVE;
     const bottomWorld = (HALF_H - safeBottom * worldPerPx) / PERSPECTIVE;
     const avail = topWorld - bottomWorld;
-    const k = Math.min(1, Math.max(0.32, (avail - 2 * FLOAT_TRAVEL) / (LAPTOP_TOP + LAPTOP_BOTTOM)));
+    const k = Math.min(1, Math.max(0.3, (avail - 2 * FLOAT_TRAVEL) / (LAPTOP_TOP + LAPTOP_BOTTOM)));
     const yTop = topWorld - FLOAT_TRAVEL - LAPTOP_TOP * k;
     const yBottom = bottomWorld + FLOAT_TRAVEL + LAPTOP_BOTTOM * k;
     const y = Math.max(yBottom, Math.min(id.y, yTop));
@@ -48,9 +48,9 @@ function measureHeroBand(h) {
   if (!title) return null;
   const nav = document.querySelector('.nav');
   const navBottom = nav ? nav.getBoundingClientRect().bottom : 64;
-  const safeTop = Math.max(64, navBottom - 16);
+  const safeTop = Math.max(62, navBottom - 20);
   const titleTop = title.getBoundingClientRect().top + window.scrollY;
-  const safeBottom = Math.max(safeTop + 70, titleTop - 12);
+  const safeBottom = Math.max(safeTop + 60, titleTop - 8);
   return { safeTop, safeBottom, h };
 }
 
@@ -269,9 +269,11 @@ function CodeGlyph({ text, color, radius, speed, phase, tilt, size }) {
     const o = orbit.current;
     if (!o) return;
     const a = t * speed + phase + scrollState.hero * 2.2;
+    // Low vertical orbit: the glyphs circle the laptop base and never rise
+    // into the fixed top nav or the hero meta line on short windows.
     o.position.set(
       Math.cos(a) * radius,
-      Math.sin(a * 1.4 + tilt) * radius * 0.3 + 0.1,
+      Math.sin(a * 1.4 + tilt) * radius * 0.07 - 0.24,
       Math.sin(a) * radius,
     );
   });
@@ -485,14 +487,14 @@ function HeroStage() {
     g.rotation.y = pointer.x * 0.2 + t * 0.03 + h * Math.PI * 0.9;
     g.rotation.x = pointer.y * 0.1 + h * 0.35;
     g.position.x = damp(g.position.x, layout.x + pointer.x * 0.3, 3, dt);
-    g.position.y = damp(g.position.y, layout.y - pointer.y * 0.05 + h * 1.5, 3, dt);
+    g.position.y = damp(g.position.y, layout.y - pointer.y * 0.04 + h * 1.5, 3, dt);
     const s = layout.s * (1 - h * 0.15);
     g.scale.set(s, s, s);
 
     if (stage.current) {
-      stage.current.position.y = Math.sin(t * 1.1) * 0.05;
-      stage.current.rotation.y = LAPTOP_YAW + Math.sin(t * 0.35) * 0.16;
-      stage.current.rotation.x = 0.05 + Math.sin(t * 0.5) * 0.03;
+      stage.current.position.y = Math.sin(t * 1.1) * 0.04;
+      stage.current.rotation.y = LAPTOP_YAW + Math.sin(t * 0.35) * 0.1;
+      stage.current.rotation.x = 0.04 + Math.sin(t * 0.5) * 0.02;
     }
     if (rings.current) {
       rings.current.rotation.z = t * 0.08;
@@ -501,7 +503,7 @@ function HeroStage() {
 
     const cam = state.camera;
     cam.position.x = damp(cam.position.x, pointer.x * 0.35, 2, dt);
-    cam.position.y = damp(cam.position.y, -pointer.y * 0.08 - h * 0.2, 2, dt);
+    cam.position.y = damp(cam.position.y, -pointer.y * 0.07 - h * 0.2, 2, dt);
     cam.position.z = damp(cam.position.z, 5 + h * 0.8, 2, dt);
     cam.lookAt(0, 0, 0);
   });
