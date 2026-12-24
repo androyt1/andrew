@@ -9,7 +9,7 @@ export const profile = {
   email: 'androyt1@gmail.com',
   phone: '+44 7821 460751',
   location: 'Carshalton, London, UK',
-  website: 'androyt1.github.io/andrew',
+  website: 'andrew-dusky.vercel.app',
   socials: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/andrew-aghoghovwia' },
     { label: 'GitHub', url: 'https://github.com/androyt1' },

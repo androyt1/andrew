@@ -151,30 +151,44 @@ export function groundingIssue(answer, source) {
 
 async function reword(question, cvText) {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
+  if (!key) return { text: null, status: 'no-key' };
 
   const prompt = `CV text:\n${cvText}\n\nQuestion: ${question}`;
-  const res = await fetch(`${API}/${MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0, maxOutputTokens: 800 },
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!res.ok) return null;
+  let res;
+  try {
+    res = await fetch(`${API}/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 800 },
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (err) {
+    return { text: null, status: err?.name === 'TimeoutError' ? 'timeout' : 'network-error' };
+  }
+  if (!res.ok) return { text: null, status: `http-${res.status}` };
 
-  const data = await res.json();
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    return { text: null, status: 'bad-response' };
+  }
   const parts = data?.candidates?.[0]?.content?.parts || [];
   const text = parts
     .filter((p) => p && !p.thought && typeof p.text === 'string')
     .map((p) => p.text)
     .join('')
     .trim();
-  if (!text || groundingIssue(text, cvText)) return null;
-  return text;
+  if (!text) {
+    const blocked = data?.promptFeedback?.blockReason;
+    return { text: null, status: blocked ? `blocked-${String(blocked).toLowerCase()}` : 'empty' };
+  }
+  if (groundingIssue(text, cvText)) return { text: null, status: 'unverified' };
+  return { text, status: 'ok' };
 }
 
 const hits = new Map();
@@ -227,21 +241,22 @@ export default async function handler(req, res) {
   // Step 1: the local RAG gate. Refusals and small talk never reach the LLM.
   const local = getAnswer(question);
   if (local.refused || !local.source) {
-    res.status(200).json({ ...local, engine: 'cv' });
+    res.status(200).json({ ...local, engine: 'cv', llm: 'skipped' });
     return;
   }
   if (limited(clientIp(req))) {
-    res.status(200).json({ ...local, engine: 'cv' });
+    res.status(200).json({ ...local, engine: 'cv', llm: 'rate-limited' });
     return;
   }
 
   // Step 2 and 3: reword from the matched CV text only; fall back to verbatim.
-  let text = null;
+  // `llm` is a short status: ok, no-key, http-400, timeout, unverified, ...
+  let result;
   try {
-    text = await reword(question, local.text);
+    result = await reword(question, local.text);
   } catch {
-    text = null;
+    result = { text: null, status: 'error' };
   }
-  if (text) res.status(200).json({ text, source: local.source, engine: 'llm' });
-  else res.status(200).json({ ...local, engine: 'cv' });
+  if (result.text) res.status(200).json({ text: result.text, source: local.source, engine: 'llm', llm: result.status });
+  else res.status(200).json({ ...local, engine: 'cv', llm: result.status });
 }
