@@ -1,5 +1,5 @@
 // Public assets live under the site base: '/' locally, '/andrew/' on GitHub Pages.
-const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
+const asset = (path) => `${import.meta.env?.BASE_URL ?? '/'}${path}`;
 
 export const profile = {
   firstName: 'Andrew',

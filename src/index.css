@@ -3036,6 +3036,16 @@ html.perf-low .nav-menu {
   font-weight: 500;
 }
 
+.ai-src {
+  display: block;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(244, 247, 250, 0.14);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(244, 247, 250, 0.72);
+}
+
 .ai-caret {
   display: inline-block;
   width: 7px;

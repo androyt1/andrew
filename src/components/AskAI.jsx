@@ -38,9 +38,10 @@ const SendIcon = () => (
 );
 
 /**
- * "Ask my AI" panel. A small assistant that runs fully in the browser and
- * answers questions from Andrew's CV. Optional voice input and read-aloud use
- * the browser's built-in speech APIs when they are available.
+ * "Ask my AI" panel. A retrieval assistant that runs fully in the browser:
+ * every answer is quoted from Andrew's résumé with its source, and questions
+ * the résumé cannot answer are refused. Optional voice input and read-aloud
+ * use the browser's built-in speech APIs when they are available.
  */
 export default function AskAI() {
   const [open, setOpen] = useState(false);
@@ -184,11 +185,11 @@ export default function AskAI() {
     setMessages((list) => [
       ...list,
       { id: ++msgId, role: 'user', text: q },
-      { id: aiId, role: 'ai', text: '' },
+      { id: aiId, role: 'ai', text: '', source: answer.source },
     ]);
     setInput('');
     setBusy(true);
-    streamAnswer(aiId, answer);
+    streamAnswer(aiId, answer.text);
   };
 
   const toggleMic = () => {
@@ -272,7 +273,7 @@ export default function AskAI() {
                 />
                 <div>
                   <strong className="ai-title">Andrew’s AI</strong>
-                  <span className="ai-sub mono">Grounded in his CV · runs in your browser</span>
+                  <span className="ai-sub mono">Quotes his résumé · runs in your browser</span>
                 </div>
               </div>
               <div className="ai-head-actions">
@@ -299,6 +300,9 @@ export default function AskAI() {
                 <div key={m.id} className={`ai-msg ${m.role === 'user' ? 'is-user' : 'is-ai'}`}>
                   {m.text}
                   {busy && m.id === last?.id && <span className="ai-caret" aria-hidden="true" />}
+                  {m.role === 'ai' && m.source && !(busy && m.id === last?.id) && (
+                    <span className="ai-src mono">{m.source}</span>
+                  )}
                 </div>
               ))}
 
