@@ -26,6 +26,8 @@ const SYSTEM = [
   'Do not add any fact, number, name, date, company, tool or opinion that is not in the CV text.',
   'Do not guess. If the CV text cannot answer the question, reply with exactly NOT_IN_CV.',
   'You may reword the CV text into a short, direct answer (1-3 sentences, or the same bullets kept short).',
+  'If the question is about education, list every qualification and certification in the CV text.',
+  'If the CV text lists several projects or roles that answer the question, include all of them.',
   'Keep every fact the same, and keep dates, numbers and names exactly as they appear in the CV text.',
   'Do not write in the first person. Do not mention the CV or the source. Do not add extra context.',
   'Keep the answer under 90 words.',
